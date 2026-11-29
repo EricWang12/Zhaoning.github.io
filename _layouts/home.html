@@ -19,9 +19,6 @@
           <h1 class="post-title">{{ page.heading }}</h1>
         </header>
 
-        {% capture me_left %}{% include_relative me-left.md %}{% endcapture %}
-        {{ me_left | markdownify }}
-
         <div class="post-content">
           {{ content }}
 

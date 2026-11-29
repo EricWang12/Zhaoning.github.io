@@ -74,6 +74,43 @@ a:hover {
   }
 }
 
+// Homepage intro: "About me" text on the left, photo on the right
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 2em;
+}
+
+.intro-text {
+  flex: 1;
+}
+
+.intro-photo {
+  width: 45%;
+  flex-shrink: 0;
+}
+
+.intro-photo img {
+  width: 100%;
+  height: auto;
+  border: 1px solid #ccc;
+  display: block;
+  margin-bottom: 0.5em;
+}
+
+// On phones, stack the photo above the text
+@media (max-width: 600px) {
+  .intro {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .intro-photo {
+    width: 100%;
+  }
+}
+
 // Photo gallery
 .gallery-grid {
   display: grid;
