@@ -9,6 +9,7 @@ authors:    <a href="https://www.zhaoningwang.com/"> <b>Zhaoning Wang</b></a> ,
 publication: arXiv preprint
 year: 2026
 month: 5
+teaser: afun.gif
 # slides: true
 pdf: ''
 link: 'https://www.zhaoningwang.com/AFUN/'

@@ -13,7 +13,7 @@ title: Publications
     <div class="pubitem">
       <div class="pubteaser">
         <a href="{% if pub.link != '' and pub.link %}{{ pub.link }}{% else %}{{ pub.url }}{% endif %}">
-          <img src="{{ '/assets/images/publications/' | relative_url }}{{ pub.slug }}.png" alt="{{ pub.title }}"/>
+          <img src="{{ '/assets/images/publications/' | relative_url }}{% if pub.teaser %}{{ pub.teaser }}{% else %}{{ pub.slug }}.png{% endif %}" alt="{{ pub.title }}"/>
         </a>
       </div>
       <div class="pubdetails">
