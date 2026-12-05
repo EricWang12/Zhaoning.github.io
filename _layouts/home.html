@@ -24,7 +24,7 @@
 
           {% assign publications = site.publications | sort: "month" | sort: "year" | reverse %}
           {% for pub in publications %}
-          <div class="pubitem">
+          <div class="paper">
             <div class="pubteaser">
               <a href="{% if pub.link != '' and pub.link %}{{ pub.link }}{% else %}{{ pub.url }}{% endif %}">
                 <img src="{{ '/assets/images/publications/' | relative_url }}{% if pub.teaser %}{{ pub.teaser }}{% else %}{{ pub.slug }}.png{% endif %}" alt="{{ pub.title }}"/>
@@ -48,7 +48,7 @@
           {% if projects.size > 0 %}
           <h1><span style="color:#A31F34"><b>Projects</b></span></h1>
           {% for pub in projects %}
-          <div class="pubitem">
+          <div class="paper">
             <div class="pubteaser">
               <a href="{% if pub.link != '' and pub.link %}{{ pub.link }}{% else %}{{ pub.url }}{% endif %}">
                 <img src="{{ '/assets/images/publications/' | relative_url }}{{ pub.slug }}.png" alt="{{ pub.title }}"/>

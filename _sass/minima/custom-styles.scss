@@ -13,7 +13,8 @@ a:hover {
 }
 
 // Publication listing
-.pubitem {
+// The row class is "paper", not "pubitem": French ad-block lists hide `.pubitem` ("pub" means "ad").
+.paper {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -58,7 +59,7 @@ a:hover {
 // On phones / narrow screens, stack the details beneath the teaser image
 // (instead of a squished side column that wraps author names vertically).
 @media (max-width: 600px) {
-  .pubitem {
+  .paper {
     flex-direction: column;
     gap: 0.8em;
   }

@@ -10,7 +10,7 @@ title: Publications
   <div class="post-content">
     {% assign publications = site.publications | sort: "month" | sort: "year" | reverse %}
     {% for pub in publications %}
-    <div class="pubitem">
+    <div class="paper">
       <div class="pubteaser">
         <a href="{% if pub.link != '' and pub.link %}{{ pub.link }}{% else %}{{ pub.url }}{% endif %}">
           <img src="{{ '/assets/images/publications/' | relative_url }}{% if pub.teaser %}{{ pub.teaser }}{% else %}{{ pub.slug }}.png{% endif %}" alt="{{ pub.title }}"/>
