@@ -42,7 +42,7 @@ nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;
 <nav aria-label="Recordings"></nav>
 <script>
 "use strict";
-// Each folder contains motion.json, 2d.mp4, preview.jpg and scene.png. The camera comparison uses fingers.mp4 when available.
+// Each take has a room scan, motion, a preview, and synchronized 2D and 360° video.
 const RUNS = [
   {id: "2026-12-26-1", take: 1, task: "Single bit", duration: "0:33", sync: "Audio sync"},
   {id: "2026-12-26-2", take: 2, task: "Two holders", duration: "1:09", sync: "Audio sync"},
@@ -76,7 +76,7 @@ function show() {
   document.body.classList.remove("video-only");
   film.pause();
   film.controls = false;
-  three.contentWindow.location.replace("replay.html?r=" + run.id); film.src = run.id + "/2d.mp4";
+  three.contentWindow.location.replace("replay.html?r=" + run.id + "&v=360"); film.src = run.id + "/2d.mp4";
   nav.querySelectorAll("a").forEach((a, i) => RUNS[i] === run ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
   nav.querySelector("[aria-current]").scrollIntoView({block: "nearest", inline: "nearest"});
 }

@@ -1,5 +1,5 @@
-// The room and both 360° views share one scene.png and the tracked grippers in motion.json.
-// Each row packs 1024 splats at four RGBA pixels each. An optional fingers.mp4 adds a camera comparison.
+// scene.png packs 1024 splats per row. fingers.mp4 contains both fisheyes of each camera.
+// The circles and the comparison sample this single synchronized video.
 "use strict";
 {
 const $ = id => document.getElementById(id), HANDS = ["left", "right"];
@@ -21,7 +21,7 @@ const unit = v => { const n = Math.hypot(...v); return v.map(x => x / n); }, cro
 const lookAt = (eye, to) => { const z = unit(to.map((x, i) => x - eye[i])), x = unit(cross(z, [0, 0, 1])), y = cross(z, x); return Float64Array.of(x[0], y[0], z[0], eye[0], x[1], y[1], z[1], eye[1], x[2], y[2], z[2], eye[2]); };
 
 // ── drawing
-const canvas = $("gl"), gl = canvas.getContext("webgl2", {antialias: false, stencil: true, alpha: false, powerPreference: "high-performance"});
+const canvas = $("gl"), gl = canvas.getContext("webgl2", {antialias: false, alpha: false, powerPreference: "high-performance"});
 function unavailable(message) {
   $("say").textContent = message;
   window.frameElement?.dispatchEvent(new Event("replayerror"));
@@ -107,22 +107,39 @@ precision highp float; in float v_age, v_run; uniform vec4 u_color; uniform floa
 void main() { if (u_dash > 0.0 && fract(v_run / u_dash) > 0.55) discard; float a = u_color.a * (u_dash > 0.0 ? 1.0 : v_age * v_age); color = vec4(u_color.rgb * a, a); }`;
 const FILM_V = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0), 0.0, 1.0); }`;
-const CIRCLE_F = `#version 300 es
-precision highp float;
-uniform vec3 u_disk;
-out vec4 color;
-void main() {
-  if (distance(gl_FragCoord.xy, u_disk.xy) > u_disk.z) discard;
-  color = vec4(.055, .04, .03, 1.0);
-}`;
 const FILM_F = `#version 300 es
-precision highp float; uniform sampler2D u_film; uniform mat3 u_look; uniform vec2 u_size, u_f, u_tang; uniform vec4 u_lens, u_bend; uniform float u_half; out vec4 color;
-void main() {                                                      // the same lens formula the solver uses (MEI)
-  vec2 n = gl_FragCoord.xy / u_size * 2.0 - 1.0; vec3 s = normalize(u_look * vec3(n.x / u_f.x, -n.y / u_f.y, 1.0));
-  vec2 m = s.xy / (s.z + u_bend.w); float r = dot(m, m);
-  vec2 d = m * (1.0 + r * (u_bend.x + r * (u_bend.y + r * u_bend.z))) + vec2(2.0 * u_tang.x * m.x * m.y + u_tang.y * (r + 2.0 * m.x * m.x), u_tang.x * (r + 2.0 * m.y * m.y) + 2.0 * u_tang.y * m.x * m.y);
-  vec2 at = u_lens.xy * d + u_lens.zw; float in_ = step(-0.12, s.z) * step(length(at - 0.5), 0.497);
-  color = vec4(texture(u_film, vec2((at.x + u_half) * 0.5, at.y)).rgb * in_, 1.0);
+precision highp float;
+uniform sampler2D u_film;
+uniform mat3 u_look, u_opposite;
+uniform vec4 u_rect;
+uniform vec2 u_f;
+uniform vec4 u_lens, u_bend, u_otherLens, u_otherBend;
+uniform vec2 u_tang, u_otherTang;
+uniform float u_hand;
+uniform bool u_circle;
+out vec4 color;
+
+// MEI calibration of each physical lens. The two hands are the columns of the movie.
+vec3 sampleLens(vec3 ray, vec4 lens, vec4 bend, vec2 tang, float row) {
+  vec2 m = ray.xy / (ray.z + bend.w);
+  float r = dot(m, m);
+  vec2 d = m * (1.0 + r * (bend.x + r * (bend.y + r * bend.z))) +
+           2.0 * m * dot(tang.yx, m) + tang.yx * r;
+  vec2 uv = lens.xy * d + lens.zw;
+  return texture(u_film, 0.5 * (clamp(uv, 0.001, 0.999) + vec2(u_hand, row))).rgb;
+}
+
+void main() {
+  vec2 n = (gl_FragCoord.xy - u_rect.xy) / u_rect.zw * 2.0 - 1.0;
+  if (u_circle && dot(n, n) > 1.0) discard;
+  vec3 a = normalize(u_look * vec3(n.x / u_f.x, -n.y / u_f.y, 1.0));
+  vec3 b = u_opposite * a;
+  // Only blend in the narrow band that both fisheyes see.
+  float w = smoothstep(-0.08, 0.08, b.z - a.z);
+  vec3 rgb = vec3(0.0);
+  if (w < 1.0) rgb += (1.0 - w) * sampleLens(a, u_lens, u_bend, u_tang, 0.0);
+  if (w > 0.0) rgb += w * sampleLens(b, u_otherLens, u_otherBend, u_otherTang, 1.0);
+  color = vec4(rgb, 1.0);
 }`;
 function program(vertex, fragment) {
   const p = gl.createProgram(), u = {};
@@ -131,7 +148,6 @@ function program(vertex, fragment) {
   for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
   return {p, u, a: n => gl.getAttribLocation(p, n)};
 }
-const circleP = program(FILM_V, CIRCLE_F);
 const splatP = program(SPLAT_V, SPLAT_F), partP = program(PART_V, PART_F), lineP = program(LINE_V, LINE_F), filmP = program(FILM_V, FILM_F), markP = program(MARK_V, MARK_F), showP = program(FILM_V, SHOW_F);
 const buffer = (data, use = gl.STATIC_DRAW, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, use); return b; };
 
@@ -141,10 +157,6 @@ let P, n = 0, low, span, ends, D, I;
 onmessage = ({data: m}) => {
   if (m.start) { ({low, span, ends} = m); P = new Float32Array(3 * m.count); D = new Float32Array(m.count); I = new Uint32Array(m.count); return; }
   if (m.rows) { const w = new Uint32Array(m.rows); for (let i = 0; i < w.length; i += 4, n++) { P[3 * n] = low[0] + span[0] * (w[i] & 65535) / 65535; P[3 * n + 1] = low[1] + span[1] * (w[i] >>> 16) / 65535; P[3 * n + 2] = low[2] + span[2] * (w[i + 1] & 65535) / 65535; } return; }
-  const result = m.map(sort);
-  postMessage(result, result.map(a => a.buffer));
-};
-function sort(m) {
   let k = 0, near = 1e9, far = 0, from = 0;
   for (const [v, to] of [[m.views[1], ends[0]], [m.views[2], ends[1]], [m.views[0], n]]) {
     for (let i = from; i < Math.min(to, n); i++) {
@@ -158,20 +170,27 @@ function sort(m) {
   for (let i = 0; i < k; i++) bins[(key[i] = (far - D[i]) * s | 0) + 1]++;
   for (let i = 1; i < 65537; i++) bins[i] += bins[i - 1];
   for (let i = 0; i < k; i++) out[bins[key[i]]++] = I[i];
-  return out;
-}`], {type: "text/javascript"})));
+  postMessage(out, [out.buffer]);
+};`], {type: "text/javascript"})));
 
 // ── files
-async function read(url, size, each, eachLater) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
-  const parts = [], body = r.body.getReader(); let got = 0;
-  for (;;) { const {done, value} = await body.read(); if (done) break; got += value.length; if (eachLater) await eachLater(value); else if (each) each(value, got); else parts.push(value); $("bar").style.width = Math.min(100, 100 * got / size) + "%"; }
-  return parts;
+async function read(url, size, each) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + " " + r.status);
+  const body = r.body.getReader();
+  let got = 0;
+  for (;;) {
+    const {done, value} = await body.read();
+    if (done) break;
+    await each(value);
+    got += value.length;
+    $("bar").style.width = Math.min(100, 100 * got / size) + "%";
+  }
 }
 // A PNG's exact bytes, row by row as they arrive: a canvas could round colours, so unpack it here (rows are unfiltered).
 async function readPng(url, size, width, each) {
   const inflate = new DecompressionStream("deflate"), put = inflate.writable.getWriter(); let skip = 8, need = 0, head = [];
-  const feeding = read(url, size, null, async value => {
+  const feeding = read(url, size, async value => {
     for (let i = 0, n; i < value.length;) {
       if (skip) { n = Math.min(skip, value.length - i); skip -= n; i += n; }
       else if (need) { n = Math.min(need, value.length - i); await put.write(value.subarray(i, i + n)); need -= n; i += n; if (!need) skip = 4; }
@@ -188,7 +207,7 @@ async function readPng(url, size, width, each) {
 const film = document.createElement("video"); film.muted = film.playsInline = film.loop = true; film.preload = "auto";
 
 async function start() {
-  const [M, CAD] = await Promise.all([FOLDER + "motion.json", "gripper.json"].map(async f => (await fetch(f)).json()));
+  const [M, CAD] = await Promise.all([FOLDER + "motion.json?v=360", "gripper.json"].map(async f => (await fetch(f)).json()));
   const meta = M.scene || {count: 0, low: [0, 0, 0], span: [0, 0, 0], ends: [0, 0]}, {movers = [], events = [], held = []} = M, count = meta.count, FPS = M.fps, FRAMES = M.hands.left.p.length / 3, END = (FRAMES - 1) / FPS;
 
   // splats: rows go to the graphics card as they arrive
@@ -203,23 +222,17 @@ async function start() {
     const end = Math.min(full * 16384, count * 16), part = bytes.slice(rows * 16384, end); sorter.postMessage({rows: part.buffer}, [part.buffer]); rows = full; loaded = end / 16; stale = true;
     dirty = true; // Show new rows even when playback starts paused.
   };
-  // The room and both gripper viewpoints share the same splats. Each has its own depth order.
-  const scans = [null, ...HANDS].map(() => {
-    const array = gl.createVertexArray();
-    gl.bindVertexArray(array);
-    const order = buffer(0, gl.DYNAMIC_DRAW), a = splatP.a("a_index");
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribIPointer(a, 1, gl.UNSIGNED_INT, 0, 0);
-    gl.vertexAttribDivisor(a, 1);
-    return {array, order, count: 0};
-  });
-  let sorting = false, stale = true;
+  const splats = gl.createVertexArray();
+  gl.bindVertexArray(splats);
+  const order = buffer(0, gl.DYNAMIC_DRAW), index = splatP.a("a_index");
+  gl.enableVertexAttribArray(index);
+  gl.vertexAttribIPointer(index, 1, gl.UNSIGNED_INT, 0, 0);
+  gl.vertexAttribDivisor(index, 1);
+  let sorting = false, stale = true, drawn = 0;
   sorter.onmessage = ({data}) => {
-    data.forEach((indices, i) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, scans[i].order);
-      gl.bufferData(gl.ARRAY_BUFFER, indices, gl.DYNAMIC_DRAW);
-      scans[i].count = indices.length;
-    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, order);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+    drawn = data.length;
     sorting = false;
     dirty = true;
   };
@@ -286,19 +299,19 @@ async function start() {
   for (const h of HANDS) hands[h].path = line(hands[h].jaw);
   const span = M.stands && line(Float32Array.from(M.stands.flat())), tiles = [];
   let showRoom = Boolean(M.scene), ghost = false;
-  $("ghost").hidden = Boolean(M.filmBytes);
+  $("ghost").hidden = Boolean(movers.length);
   $("ghost").onclick = () => {
     ghost = !ghost;
     $("ghost").setAttribute("aria-pressed", ghost);
     dirty = true;
   };
-  $("room").hidden = !showRoom || Boolean(M.filmBytes);
+  $("room").hidden = !showRoom || Boolean(movers.length);
   $("room").onclick = () => {
     showRoom = !showRoom;
     $("room").textContent = showRoom ? "Hide room" : "Show room";
     dirty = true;
   };
-  const [x, y] = M.camera.to, z = M.floor;
+  const [x, y] = M.camera.to, z = M.floor ?? 0;
   for (let i = -10; i <= 10; i++) { const k = i / 10; tiles.push(x + k, y - 1, z, x + k, y + 1, z, x - 1, y + k, z, x + 1, y + k, z); }
   const floor = line(new Float32Array(tiles), 24);
 
@@ -314,6 +327,33 @@ async function start() {
   if (film.requestVideoFrameCallback) { const next = (_, f) => { shown(f.mediaTime); film.requestVideoFrameCallback(next); }; film.requestVideoFrameCallback(next); }
   else setInterval(() => { if (filmReady && Math.abs(film.currentTime - filmAt) > .01) shown(film.currentTime); }, 33);
 
+  // All camera views sample the same decoded video frame. The circles never draw CAD or splats.
+  function drawFilm(hand, angle, focal, x, y, w, h, circle) {
+    const {p, u} = filmP, t = turn(angle), camera = hands[hand];
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    gl.viewport(x, y, w, h);
+    gl.useProgram(p);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+    gl.uniform1i(u.u_film, 1);
+    gl.uniform1i(u.u_circle, circle);
+    gl.uniform4f(u.u_rect, x, y, w, h);
+    gl.uniform2fv(u.u_f, focal);
+    gl.uniform1f(u.u_hand, hand === "left" ? 0 : 1);
+    gl.uniformMatrix3fv(u.u_look, false, [t[0], t[4], t[8], t[1], t[5], t[9], t[2], t[6], t[10]]);
+    gl.uniformMatrix3fv(u.u_opposite, false, camera.oppositeRotation);
+    function lens(k, intrinsics, distortion, tangential) {
+      gl.uniform4f(intrinsics, k[0], k[1], k[2], k[3]);
+      gl.uniform4f(distortion, k[4], k[5], k[6], k[9]);
+      gl.uniform2f(tangential, k[7], k[8]);
+    }
+    lens(camera.lens, u.u_lens, u.u_bend, u.u_tang);
+    lens(camera.oppositeLens, u.u_otherLens, u.u_otherBend, u.u_otherTang);
+    gl.bindVertexArray(lines_);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
   // ── the clock: the film leads, the rest follows
   let time = 0, playing = false, speed = 1;
   const go = t => { time = clamp(t, 0, END); if (filmReady) film.currentTime = time; dirty = true; };
@@ -321,7 +361,7 @@ async function start() {
     playing = on; dirty = true;
     $("icon").setAttribute("d", on ? "M4 2h5v18H4zM13 2h5v18h-5z" : "M5 2l15 9-15 9z");
     $("play").setAttribute("aria-label", on ? "Pause" : "Play");
-    if (!filmReady) return;
+    if (film.error) return;
     film.playbackRate = speed;
     if (on) film.play().catch(e => { if (e.name === "NotAllowedError") play(false); });
     else film.pause();
@@ -335,7 +375,7 @@ async function start() {
   home.low = home.low.map((v, i) => Math.min(v, home.to[i] - .2));
   home.high = home.high.map((v, i) => Math.max(v, home.to[i] + .2));
   const tip = text => { const el = $("tip"); clearTimeout(tip.off); el.textContent = text; el.style.opacity = 1; tip.off = setTimeout(() => el.style.opacity = 0, 7000); };
-  let focus = home.to, stands = false;
+  let focus = home.to, stands = false, videoOnly = false;
   const roomPose = () => {
     const {yaw, pitch, far} = orbit;
     // Follow a reach across the desk while keeping the view steady for small movements.
@@ -364,7 +404,8 @@ async function start() {
   const midpoint = M.stands?.[0].map((x, i) => (x + M.stands[1][i]) / 2);
   $("v-stands").hidden = !midpoint;
   function enter(h, angle) {
-    from = pose; fromFov = fov; moved = calm ? 1 : 0; zoom = 1;
+    if (HANDS.includes(h) && !filmReady) return;
+    from = pose; fromFov = fov; moved = calm || angle ? 1 : 0; zoom = 1;
     idle = false;
     stands = h === "stands";
     inside = HANDS.includes(h) ? h : null;
@@ -379,12 +420,12 @@ async function start() {
     }
     look.yaw = angle?.yaw ?? 0;
     look.pitch = angle?.pitch ?? .3;
-    const compare = inside && M.filmBytes;
+    videoOnly = !!angle;
     $("stage").classList.toggle("inside", !!inside);
-    $("room").hidden = $("ghost").hidden = !!(inside || stands || M.filmBytes);
+    $("room").hidden = $("ghost").hidden = !!(inside || stands || movers.length);
     for (const id of ["room","stands",...HANDS]) $("v-" + id).setAttribute("aria-pressed", id === (h || "room"));
-    tip(compare && !angle ? "Drag the divider to compare." : "Drag to look around.");
-    if (compare && !calm) { setWipe(.97); sweep = 0; }
+    tip(inside && !videoOnly ? "Drag the divider to compare." : "Drag to look around.");
+    if (inside && !videoOnly && !calm) { setWipe(.97); sweep = 0; }
     dirty = true;
   }
   $("v-room").onclick = () => enter(null);
@@ -441,6 +482,12 @@ async function start() {
   slide($("wipe"), e => { sweep = 1; const r = $("stage").getBoundingClientRect(); setWipe((e.clientX - r.left) / r.width); });
   $("wipe").onkeydown = e => { const d = {ArrowLeft: -.03, ArrowRight: .03}[e.key]; if (d) { setWipe(wipe + d); e.stopPropagation(); } };
 
+  $("mode").onclick = () => {
+    videoOnly = !videoOnly;
+    sweep = 1;
+    setWipe(.5);
+    tip(videoOnly ? "Drag to look around." : "Drag the divider to compare.");
+  };
   $("over").oninput = e => { over = e.target.value / 100; dirty = true; };
 
   // ── timeline: each lane is as wide as that gripper is open
@@ -505,10 +552,17 @@ async function start() {
   const names = M.stands ? [["t-1", M.stands[0]], ["t-0", M.stands[1]], ["t-d", midpoint]] : []; $("t-d").textContent = M.apart || "";
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (playing) { if (filmReady && !film.paused) { const t = film.currentTime; time += dt * speed; time = Math.abs(t - time) > .2 ? t : time + (t - time) * .08; } else { time += dt * speed; if (time > END) go(0); } time = clamp(time, 0, END); }
+    if (playing) {
+      // Follow the recording through buffering and speed changes.
+      if (filmReady) time = Math.min(film.currentTime, END);
+      else {
+        time += dt * speed;
+        if (time > END) go(0);
+      }
+    }
     if (loaded && grow < 12) grow += dt * mix(.55, 2.2, clamp(grow / 2, 0, 1));
     if (moved < 1) moved = Math.min(1, moved + dt / 1.1);
-    if (inside && M.filmBytes && moved === 1 && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.4); const u = sweep * sweep * (3 - 2 * sweep); setWipe(mix(.97, .5, u)); }
+    if (inside && !videoOnly && moved === 1 && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.4); const u = sweep * sweep * (3 - 2 * sweep); setWipe(mix(.97, .5, u)); }
     if (!(playing || dirty || idle || moved < 1 || grow < 12)) return; dirty = false;
     if (!playing) { dpr = best; slow = quick = 0; }
     else if (rows === height) {
@@ -526,43 +580,37 @@ async function start() {
     const want = inside ? M.lensFov * zoom * Math.min(1.2, tall) : stands ? Math.max(.84, 2 * Math.atan(.81 * H / W)) : home.fov * tall;
     pose = moved < 1 ? blend(from, to, e) : to; fov = mix(fromFov, want, moved < 1 ? e : 1);
     const view = inv(pose), fy = 1 / Math.tan(fov / 2), f = [fy * H / W, fy];
-    function projection(view, f) {
-      return {views: [view, ...movers.map(m => mul(view, pick(m, fr)))], f, tx: 1.12 / f[0], ty: 1.12 / f[1]};
-    }
-    const cameras = [projection(view, f)];
-    if (!inside) for (const eye of eyes) {
-      const lens = lensPose(eye.h, eye, fr);
-      cameras.push(projection(inv(lens), [.84, .84]));
-    }
-    const key = cameras.flatMap(c => c.views.flatMap(v => [...v]).concat(c.f));
-    if (!sorting && rows && (stale || key.length !== sortedFor?.length || key.some((x, i) => Math.abs(x - sortedFor[i]) > .002))) {
+    const views = [view, ...movers.map(m => mul(view, pick(m, fr)))];
+    const key = views.flatMap(v => [...v]).concat(f);
+    if (!videoOnly && !sorting && rows && (stale || !sortedFor || key.some((x, i) => Math.abs(x - sortedFor[i]) > .002))) {
       sorting = true; stale = false; sortedFor = key;
-      sorter.postMessage(cameras);
+      sorter.postMessage({views, tx: 1.12 / f[0], ty: 1.12 / f[1]});
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST); gl.clearColor(.055, .04, .03, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    // The December 15 comparison only has front-lens footage. Beyond it show the scan.
-    const compare = inside && M.filmBytes && Math.cos(look.yaw) * Math.cos(look.pitch) > .36;
-    $("stage").classList.toggle("compare", !!compare);
-    const full = compare && moved === 1 && filmReady, cut = Math.round(W * wipe);
+    const full = inside && moved === 1 && filmReady;
+    const cut = videoOnly ? W : Math.round(W * wipe);
+    $("stage").classList.toggle("compare", !!full && !videoOnly);
+    $("stage").classList.toggle("video", !!full && videoOnly);
+    const mode = videoOnly ? "Compare with 3D" : "360° video";
+    if ($("mode").textContent !== mode) $("mode").textContent = mode;
     if (full) { gl.enable(gl.SCISSOR_TEST); gl.scissor(cut, 0, W - cut, H); }
-    function drawScan(index = 0, width = W, height = H) {
-      const {views, f} = cameras[index], {count, array} = scans[index];
-      if (!count || (!index && !showRoom && !inside && !stands)) return;
+    function drawScan() {
+      if (!drawn || videoOnly || (!showRoom && !inside && !stands)) return;
       gl.useProgram(splatP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, table); gl.uniform1i(splatP.u.u_data, 0);
       const all = new Float32Array(48); views.forEach((v, i) => all.set(gl16(v), 16 * i)); gl.uniformMatrix4fv(splatP.u.u_view, false, all);
-      gl.uniform2ui(splatP.u.u_ends, ...meta.ends); gl.uniform3fv(splatP.u.u_low, meta.low); gl.uniform3fv(splatP.u.u_span, meta.span); gl.uniform2fv(splatP.u.u_logs, meta.logs); gl.uniform2f(splatP.u.u_size, width, height);
+      gl.uniform2ui(splatP.u.u_ends, ...meta.ends); gl.uniform3fv(splatP.u.u_low, meta.low); gl.uniform3fv(splatP.u.u_span, meta.span); gl.uniform2fv(splatP.u.u_logs, meta.logs); gl.uniform2f(splatP.u.u_size, W, H);
       gl.uniform2fv(splatP.u.u_f, f);
-      gl.uniform4f(splatP.u.u_grow, ...focus, index ? 99 : grow);
+      gl.uniform4f(splatP.u.u_grow, ...focus, grow);
       // Only the dedicated stand view cuts away the foreground in front of both markers.
       let near = .06;
-      if (stands && !index) near = Math.max(near, Math.min(...M.stands.map(p => at(view, p)[2])) - .14);
+      if (stands) near = Math.max(near, Math.min(...M.stands.map(p => at(view, p)[2])) - .14);
       gl.uniform1f(splatP.u.u_near, near);
-      gl.bindVertexArray(array); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      gl.bindVertexArray(splats); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, drawn);
     }
     // In the side-by-side replays the static scan is a backdrop for the tracked grippers.
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (!M.filmBytes) {
+    if (!movers.length) {
       gl.disable(gl.DEPTH_TEST);
       drawScan();
       if (ghost && !inside && !stands && fr >= FPS) {
@@ -570,8 +618,7 @@ async function start() {
         gl.depthMask(true);
       }
     }
-    function drawHands(index, own) {
-      const {views: [view], f} = cameras[index];
+    function drawHands(own) {
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
       gl.useProgram(partP.p); gl.uniform2fv(partP.u.u_f, f); gl.uniform3f(partP.u.u_up, view[2], view[6], view[10]);
       for (const h of HANDS) each(h, view, fr, (p, m, j) => {
@@ -581,7 +628,7 @@ async function start() {
       });
       gl.depthMask(false); gl.enable(gl.BLEND);
     }
-    drawHands(0, moved > .5 ? inside : null);
+    if (!videoOnly) drawHands(moved > .5 ? inside : null);
     const trails = strength => {
       gl.useProgram(lineP.p); gl.bindVertexArray(lines); gl.uniformMatrix4fv(lineP.u.u_view, false, gl16(view)); gl.uniform2fv(lineP.u.u_f, f); gl.uniform2f(lineP.u.u_size, W, H); gl.uniform1f(lineP.u.u_dash, 0);
       if (!inside) for (const h of HANDS) { const b = clamp(Math.floor(fr), 1, FRAMES - 1), a = Math.max(0, b - Math.round(3.5 * FPS)); hands[h].path(a); gl.uniform1f(lineP.u.u_wide, 7 * dpr); gl.uniform1f(lineP.u.u_count, b - a); gl.uniform4f(lineP.u.u_color, ...tint[h], strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b - a); }
@@ -589,13 +636,13 @@ async function start() {
       if (!inside && (showRoom || stands) && grow > 3 && span) { span(0); gl.uniform1f(lineP.u.u_wide, 3 * dpr); gl.uniform1f(lineP.u.u_count, 1); gl.uniform1f(lineP.u.u_dash, .04); gl.uniform4f(lineP.u.u_color, .97, .93, .88, strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); }
     };
     trails(.95);
-    if (M.filmBytes) drawScan();
+    if (movers.length) drawScan();
     gl.disable(gl.DEPTH_TEST); trails(.28);
     if (full) {
-      gl.disable(gl.BLEND); gl.scissor(0, 0, cut, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, picture); gl.uniform1i(filmP.u.u_film, 1);
-      const t = turn(look), k = hands[inside].lens; gl.uniformMatrix3fv(filmP.u.u_look, false, [t[0], t[4], t[8], t[1], t[5], t[9], t[2], t[6], t[10]]); gl.uniform2f(filmP.u.u_size, W, H); gl.uniform2fv(filmP.u.u_f, f);
-      gl.uniform4f(filmP.u.u_lens, k[0], k[1], k[2], k[3]); gl.uniform4f(filmP.u.u_bend, k[4], k[5], k[6], k[9]); gl.uniform2f(filmP.u.u_tang, k[7], k[8]); gl.uniform1f(filmP.u.u_half, inside === "left" ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
-      if (over > 0 && cut > 0) urdf(inside, view, f, fr, W, H, cut, over);
+      gl.scissor(0, 0, cut, H);
+      drawFilm(inside, look, f, 0, 0, W, H, false);
+      gl.disable(gl.SCISSOR_TEST);
+      if (!videoOnly && over > 0 && cut > 0) urdf(inside, view, f, fr, W, H, cut, over);
     }
     for (const [id, p] of names) {
       const c = at(view,p), el = $(id);
@@ -606,34 +653,38 @@ async function start() {
       el.style.visibility = on ? "visible" : "hidden";
       if (on) el.style.transform = `translate(${x}px,${y}px) translate(-50%,${id === "t-d" ? "-50%" : "0%"})`;
     }
-    if (!inside) {
-      // Draw the lens views directly into two circular regions of this canvas.
-      gl.enable(gl.STENCIL_TEST);
-      for (const [i, {h, el}] of eyes.entries()) {
-        const size = Math.round(el.offsetWidth * dpr), x = Math.round(el.offsetLeft * dpr), y = H - Math.round(el.offsetTop * dpr) - size;
-        gl.viewport(x, y, size, size);
-        gl.depthMask(true); gl.clear(gl.STENCIL_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-        gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-        gl.useProgram(circleP.p); gl.uniform3f(circleP.u.u_disk, x + size/2, y + size/2, size/2);
-        gl.bindVertexArray(lines_); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-        gl.enable(gl.BLEND);
-        drawScan(i+1, size, size);
-        drawHands(i+1, h);
+    if (!inside && filmReady) {
+      for (const eye of eyes) {
+        const el = eye.el, size = Math.round(el.offsetWidth * dpr);
+        const x = Math.round(el.offsetLeft * dpr), y = H - Math.round(el.offsetTop * dpr) - size;
+        drawFilm(eye.h, eye, [.84, .84], x, y, size, size, true);
       }
-      gl.disable(gl.STENCIL_TEST);
     }
     updateTime(time);
   }
   requestAnimationFrame(frame);
-  window.replay = {go, over: v => { over = v; $("over").value = 100 * v; dirty = true; }, play, enter, setWipe, orbit, look, state: () => ({time, speed, filmAt, filmReady, rows, height, drawn: scans[0].count, dpr, grow, playing, inside}), still: () => { idle = false; grow = 99; moved = sweep = 1; dirty = true; }};
+  window.replay = {go, over: v => { over = v; $("over").value = 100 * v; dirty = true; }, play, enter, setWipe, orbit, look, state: () => ({time, speed, filmAt, filmReady, rows, height, drawn, videoOnly, dpr, grow, playing, inside}), still: () => { idle = false; grow = 99; moved = sweep = 1; dirty = true; }};
 
-  if (M.scene) await readPng(FOLDER + "scene.png", M.sceneBytes, 16384, take); $("load").classList.add("gone"); tip($("tip").textContent); if (!calm) play(true);
-  if (!M.filmBytes) return;
-  const clip = await read(FOLDER + "fingers.mp4", M.filmBytes); film.src = URL.createObjectURL(new Blob(clip, {type: "video/mp4"}));
-  film.onloadeddata = () => { if (filmReady) return; filmReady = true; film.currentTime = time; if (playing) play(true); };
+  film.onloadeddata = () => {
+    filmReady = true;
+    shown(film.currentTime);
+    if (time > 0) film.currentTime = time;
+    $("stage").classList.add("ready");
+    for (const h of HANDS) $("v-" + h).disabled = false;
+  };
   film.onseeked = () => { if (!film.requestVideoFrameCallback) shown(film.currentTime); };
+  film.onerror = () => {
+    filmReady = false;
+    $("stage").classList.remove("ready");
+    if (inside) enter(null);
+    for (const h of HANDS) $("v-" + h).disabled = true;
+    tip("360° video unavailable.");
+  };
+  film.src = FOLDER + "fingers.mp4?v=" + M.filmBytes;
+  if (M.scene) await readPng(FOLDER + "scene.png", M.sceneBytes, 16384, take);
+  $("load").classList.add("gone");
+  tip($("tip").textContent);
+  if (!calm) play(true);
 }
 start().catch(e => unavailable("Could not load the replay: " + e.message));
 }

@@ -26,7 +26,8 @@ header{display:flex;align-items:center;justify-content:center;padding:6px 8px}
 .sphere:active{cursor:grabbing}.sphere:hover{box-shadow:0 0 0 2px var(--ink)}
 #sphere-left{left:10px;--c:var(--left)}#sphere-right{right:10px;--c:var(--right)}
 .sphere span{position:absolute;bottom:-6px;left:50%;translate:-50%;padding:1px 6px;background:var(--c);color:var(--bg);font-size:11px;font-weight:650;border-radius:12px;white-space:nowrap}
-.inside .sphere{display:none}
+.inside .sphere,#stage:not(.ready) .sphere{display:none}
+.seg button:disabled{opacity:.5;cursor:wait}
 #room,#ghost{position:absolute;bottom:12px;background:rgba(26,20,16,.85);padding:8px 14px;border-radius:99px;font-size:14px;font-weight:550}
 #room{right:12px}#ghost{left:12px}
 #room:hover,#ghost:hover{background:var(--ink);color:var(--bg)}
@@ -41,7 +42,11 @@ header{display:flex;align-items:center;justify-content:center;padding:6px 8px}
 #fade{position:absolute;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:10px;background:rgba(26,20,16,.82);padding:0 16px;height:44px;border-radius:99px;font-weight:600;white-space:nowrap}
 #over{width:clamp(70px,16vw,200px);height:44px;margin:0;accent-color:#fbbf24;cursor:pointer}
 #tip{position:absolute;left:50%;top:14px;translate:-50% 0;background:rgba(26,20,16,.82);padding:5px 14px;border-radius:99px;color:var(--ink);font-size:14px;pointer-events:none;transition:opacity .6s;text-align:center}
-#stage:not(.compare) #fade{display:none}
+#stage:not(.compare):not(.video) #fade,.video #fade label{display:none}
+#fade label{display:flex;align-items:center;gap:8px}
+#mode{font-weight:600;height:100%}
+.compare #mode{border-left:1px solid #fff5;padding-left:10px}
+@media(max-width:420px){#fade{font-size:12px;gap:7px;padding:0 10px}#fade label{gap:4px}}
 .inside #tip{top:58px}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0e0a08;transition:opacity .8s;text-align:center;padding:20px}
 #load.gone{opacity:0;pointer-events:none}
@@ -73,17 +78,17 @@ text{fill:var(--dim);font-size:13px;font-family:inherit}
 <body>
 <header>
   <div class="seg" role="group" aria-label="View">
-    <button id="v-room" aria-pressed="true">Room</button><button id="v-stands" aria-pressed="false">Stands</button><button id="v-left" aria-pressed="false">Left lens</button><button id="v-right" aria-pressed="false">Right lens</button>
+    <button id="v-room" aria-pressed="true">Room</button><button id="v-stands" aria-pressed="false">Stands</button><button id="v-left" disabled aria-pressed="false">Left lens</button><button id="v-right" disabled aria-pressed="false">Right lens</button>
   </div>
 </header>
 <main id="stage">
   <canvas id="gl" aria-label="3D scan of the desk with both grippers moving"></canvas>
-  <button class="sphere" id="sphere-left" aria-label="Left 360° view" title="Drag to look around · Click to expand"><span>L 360°</span></button>
-  <button class="sphere" id="sphere-right" aria-label="Right 360° view" title="Drag to look around · Click to expand"><span>R 360°</span></button>
+  <button class="sphere" id="sphere-left" aria-label="Left 360° video" title="Drag to look around · Tap to expand video"><span>L 360°</span></button>
+  <button class="sphere" id="sphere-right" aria-label="Right 360° video" title="Drag to look around · Tap to expand video"><span>R 360°</span></button>
   <div class="tag" id="t-1">Stand 1</div><div class="tag" id="t-0">Stand 2</div><div class="tag" id="t-d"></div>
   <div id="wipe" role="slider" tabindex="0" aria-label="Compare the camera with the 3D copy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>Camera</b><b>3D copy</b><i><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#1a1410" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 1 7l6 6M15 1l6 6-6 6"/></svg></i></div>
-  <label id="fade">RGB<input type="range" id="over" min="0" max="100" value="45" aria-label="URDF over the camera picture">URDF</label>
-  <div id="tip">Drag any view to turn.</div>
+  <div id="fade"><label>RGB<input type="range" id="over" min="0" max="100" value="45" aria-label="URDF over the camera picture">URDF</label><button id="mode">360° video</button></div>
+  <div id="tip">Drag either 360° video.</div>
   <button id="ghost" hidden aria-pressed="false" title="Show the grippers one second earlier">Ghost −1 s</button>
   <button id="room" hidden>Hide room</button>
   <div id="load"><strong id="say">Loading the room</strong><div><u id="bar"></u></div></div>
@@ -100,6 +105,6 @@ text{fill:var(--dim);font-size:13px;font-family:inherit}
   </div>
   <div id="track" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuenow="0"><svg></svg><div id="marks"></div><div id="head"></div></div>
 </footer>
-<script src="replay.js"></script>
+<script src="replay.js?v=360"></script>
 </body>
 </html>
