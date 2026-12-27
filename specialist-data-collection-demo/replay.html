@@ -12,7 +12,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Archivo,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:10px max(16px,2vw)}
 .seg{display:flex;background:var(--deck);border-radius:999px;padding:3px}
 .seg button{min-height:38px;padding:0 16px;border-radius:999px;color:var(--dim);font-weight:550;white-space:nowrap}
@@ -21,8 +21,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px 24
 #stage{position:relative;overflow:hidden;background:#0e0a08;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #gl:active{cursor:grabbing}
-#room{position:absolute;right:12px;bottom:12px;background:rgba(26,20,16,.85);padding:8px 14px;border-radius:99px;font-size:14px;font-weight:550}
-#room:hover{background:var(--ink);color:var(--bg)}
+#room,#ghost{position:absolute;bottom:12px;background:rgba(26,20,16,.85);padding:8px 14px;border-radius:99px;font-size:14px;font-weight:550}
+#room{right:12px}#ghost{left:12px}
+#room:hover,#ghost:hover{background:var(--ink);color:var(--bg)}
+#ghost[aria-pressed=true]{background:#fbbf24;color:var(--bg)}
 #wipe{position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;cursor:ew-resize;display:none;touch-action:none}
 .inside #wipe{display:block}
 #wipe::before{content:"";position:absolute;inset:0 auto 0 20.5px;width:3px;background:var(--ink)}
@@ -39,22 +41,27 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px 24
 #load.gone{opacity:0;pointer-events:none}
 #load div{width:min(320px,70vw);height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 #load u{display:block;height:100%;width:0;background:var(--ink)}
-footer{background:var(--deck);padding:10px max(16px,2vw) 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+footer{background:var(--deck);padding:10px max(16px,2vw) 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+#chapters{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px}
+#action{border:0;border-radius:6px;padding:5px 8px;background:var(--line);color:var(--ink);font:inherit;font-weight:550;cursor:pointer;min-height:32px}
+#time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ctl{display:grid;justify-items:center;gap:6px}
 #play{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
-#time{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
 #speed{min-height:28px;padding:0 10px;border-radius:99px;background:var(--line);font-weight:600;font-size:13px}
-#track{position:relative;height:128px;cursor:pointer;touch-action:none}
+#track{position:relative;height:104px;cursor:pointer;touch-action:none}
 #track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#marks button{position:absolute;top:0;font-size:13px;font-weight:550;line-height:22px;height:24px;padding:0 0 0 7px;border-left:2px solid var(--dim);white-space:nowrap;color:var(--ink)}
-#marks span{display:inline-block}#marks span[hidden]{display:none}#marks button{min-width:22px;text-align:left}
-#marks button:hover{border-color:var(--ink);text-decoration:underline}
-#head{position:absolute;top:0;bottom:16px;width:2px;background:var(--ink);pointer-events:none;left:0}
+#marks button{position:absolute;top:0;height:24px;padding-bottom:6px;text-align:left;font-size:13px;font-weight:550;white-space:nowrap;color:var(--dim)}
+#marks button::after{content:"";position:absolute;inset:auto 2px 0 0;height:4px;border-radius:2px;background:currentColor;opacity:.45}
+#marks span{position:relative;z-index:1}
+#marks button:hover{color:var(--ink)}
+#marks button[aria-current]{color:#fbbf24}
+#marks button[aria-current]::after,#marks button:hover::after{opacity:1}
+#head{position:absolute;top:20px;bottom:16px;width:2px;background:var(--ink);pointer-events:none;left:0}
 #head::after{content:"";position:absolute;left:-5px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
 text{fill:var(--dim);font-size:13px;font-family:inherit}
 .bare{grid-template-rows:minmax(0,1fr) auto}.bare header{display:none}
 @media(max-width:760px){.seg button{padding:0 12px}#play{width:48px;height:48px}footer{gap:4px 12px}}
-@media(max-width:420px){.seg{width:100%}.seg button{flex:1;padding:0 6px}}
+@media(max-width:420px){.seg{width:100%}.seg button{flex:1;padding:0 6px}#chapters{font-size:13px;gap:6px}#action{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -70,15 +77,21 @@ text{fill:var(--dim);font-size:13px;font-family:inherit}
   <div id="wipe" role="slider" tabindex="0" aria-label="Compare the camera with the 3D copy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>Camera</b><b>3D copy</b><i><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#1a1410" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 1 7l6 6M15 1l6 6-6 6"/></svg></i></div>
   <label id="fade">RGB<input type="range" id="over" min="0" max="100" value="45" aria-label="URDF over the camera picture">URDF</label>
   <div id="tip">Drag to look around.</div>
+  <button id="ghost" hidden aria-pressed="false" title="Show the grippers one second earlier">Ghost −1 s</button>
   <button id="room" hidden>Hide room</button>
   <div id="load"><strong id="say">Loading the room</strong><div><u id="bar"></u></div></div>
 </main>
 <footer>
+  <div id="chapters">
+    <label for="action">Action</label>
+    <select id="action" title="Jump to action"></select>
+    <span id="time"></span>
+  </div>
   <div id="ctl">
     <button id="play" aria-label="Play"><svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><path id="icon" d="M5 2l15 9-15 9z"/></svg></button>
     <button id="speed" aria-label="Playback speed">1×</button>
   </div>
-  <div id="track" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0"><svg></svg><div id="marks"></div><div id="head"></div></div>
+  <div id="track" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuenow="0"><svg></svg><div id="marks"></div><div id="head"></div></div>
 </footer>
 <script src="replay.js"></script>
 </body>

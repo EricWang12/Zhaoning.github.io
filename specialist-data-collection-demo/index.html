@@ -9,45 +9,55 @@
 <style>
 :root{color-scheme:dark;--bg:#1a1410;--deck:#231b15;--ink:#f7eee1;--dim:#bba995;--left:#38bdf8;--right:#f472b6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Archivo,system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
-header{grid-column:1/-1;padding:12px 16px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Archivo,system-ui,sans-serif;height:100dvh;min-height:600px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
+header{grid-column:1/-1;padding:12px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
 #detail{color:var(--dim);font-size:14px}
-h1{margin:0;font-size:clamp(21px,2.2vw,30px);font-weight:650;font-stretch:88%;line-height:1.1}
+h1{margin:0;font-size:clamp(21px,2.1vw,28px);font-weight:650;font-stretch:88%;line-height:1.1}
+h1 span{color:var(--dim);font-weight:400}
 iframe{width:100%;height:100%;border:0;display:block}
 #two{margin:0;height:100%;aspect-ratio:2/3;position:relative;background:#0e0a08}
 video{width:100%;height:100%;object-fit:contain;display:block}
 #two span{position:absolute;left:10px;padding:2px 10px;border-radius:99px;background:var(--c);color:#1a1410;font-weight:650;font-size:13px}
 #two span:nth-of-type(1){top:10px;--c:var(--left)}#two span:nth-of-type(2){top:calc(50% + 10px);--c:var(--right)}
-nav{grid-column:1/-1;display:flex;gap:12px;overflow-x:auto;padding:12px 16px}
-nav a{flex:0 1 240px;color:var(--ink);text-decoration:none;border-radius:8px;overflow:hidden;background:var(--deck);outline:2px solid transparent;outline-offset:2px}
+nav{grid-column:1/-1;display:flex;justify-content:center;gap:12px;padding:14px 16px}
+nav a{position:relative;flex:1;color:var(--ink);text-decoration:none;border-radius:8px;overflow:hidden;background:var(--deck);outline:2px solid transparent;outline-offset:2px}
 nav a:hover{outline-color:var(--dim)}nav a[aria-current]{outline-color:var(--ink)}nav a:focus-visible{outline:3px solid var(--left)}
 nav i{display:block;aspect-ratio:8/3;background-size:100% 3000%}
-nav b{display:flex;justify-content:space-between;padding:5px 10px 6px;font-weight:600}nav small{color:var(--dim);font-size:14px;font-weight:400}
+nav b,nav span{display:block;padding:0 10px}
+nav b{margin-top:6px;font-weight:600}
+nav span{color:var(--dim);font-size:13px;margin-bottom:7px}
+nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;background:#100c09d9;font-variant-numeric:tabular-nums}
 .video-only iframe{display:none}
 .video-only #two{grid-column:1/-1;justify-self:center;max-width:100%}
-@media(max-width:820px){body{height:auto;display:flex;flex-direction:column}iframe{height:60dvh;min-height:360px}#two{height:auto;width:100%}header{order:-2}nav{order:-1;padding-top:4px;gap:8px}nav a{flex:1;min-width:88px}nav b{font-size:14px;padding:5px 6px}nav small{font-size:12px}}
-@media(max-width:560px){nav{flex-wrap:wrap;justify-content:center}nav a{flex:0 0 calc((100% - 16px)/3)}}
+@media(min-width:821px) and (min-aspect-ratio:6/5){nav a{max-width:max(150px,35dvh)}}
+@media(max-width:820px),(max-aspect-ratio:6/5){body{height:auto;display:flex;flex-direction:column}iframe{height:clamp(370px,166px + 63vw,60dvh)}#two{height:auto;width:100%;max-width:620px;align-self:center}header{order:-2}nav{order:-1;padding:3px 12px 12px;gap:8px}nav b,nav span{padding:0 5px}nav b{font-size:13px;margin-top:3px}nav span{font-size:12px;margin-bottom:4px}}
+@media(max-width:620px){nav{flex-wrap:wrap}nav a{flex:0 0 calc((100% - 16px)/3)}nav small{font-size:11px;top:3px;right:3px}#detail{font-size:13px}}
+@media(max-width:374px){nav b{font-size:12px}nav span{font-size:11px}}
 </style>
 </head>
 <body>
-<header><h1>Specialist data collection demo</h1><span id="detail" aria-live="polite"></span></header>
+<header><h1>Specialist <span>Data collection</span></h1><span id="detail" aria-live="polite"></span></header>
 <iframe id="three" title="3D view"></iframe>
-<figure id="two"><video muted playsinline loop preload="auto" aria-label="Both grippers drawn into each hand's camera picture"></video><span>Left hand's camera</span><span>Right hand's camera</span></figure>
+<figure id="two"><video muted playsinline loop preload="auto" aria-label="Both grippers drawn into each hand's camera picture"></video><span>Left camera</span><span>Right camera</span></figure>
 <nav aria-label="Recordings"></nav>
 <script>
 "use strict";
 // Each folder contains motion.json, 2d.mp4, preview.jpg and scene.png. Lens views also use fingers.mp4.
 const RUNS = [
-  {id: "2026-12-26-1", name: "Take 1", seconds: 33, sync: "Aligned by audio"},
-  {id: "2026-12-26-2", name: "Take 2", seconds: 69, sync: "Aligned by audio"},
-  {id: "2026-12-26-3", name: "Take 3", seconds: 89, sync: "Aligned by camera clocks"},
-  {id: "2026-12-20", name: "Dec 20", seconds: 61},
-  {id: "2026-12-15", name: "Dec 15", seconds: 90}
+  {id: "2026-12-26-1", take: 1, task: "Single bit", duration: "0:33", sync: "Audio sync"},
+  {id: "2026-12-26-2", take: 2, task: "Two holders", duration: "1:09", sync: "Audio sync"},
+  {id: "2026-12-26-3", take: 3, task: "Bit exchange", duration: "1:29", sync: "Camera clock sync"},
+  {id: "2026-12-20", take: 1, task: "Tool sorting", duration: "1:01"},
+  {id: "2026-12-15", take: 1, task: "Clamp handoff", duration: "1:30"}
 ];
 const three = document.getElementById("three"), film = document.querySelector("video"), nav = document.querySelector("nav");
 const detail = document.getElementById("detail");
 
-nav.innerHTML = RUNS.map(r => `<a href="#${r.id}"><i style="background-image:url(${r.id}/preview.jpg)"></i><b>${r.name}<small>${r.seconds} s</small></b></a>`).join("");
+function label(run, year) {
+  const date = new Date(run.id.slice(0, 10) + "T00:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year});
+  return `${date} · Take ${run.take}`;
+}
+nav.innerHTML = RUNS.map(r => `<a href="#${r.id}"><i style="background-image:url(${r.id}/preview.jpg)"></i><b>${r.task}</b><span>${label(r)}</span><small>${r.duration}</small></a>`).join("");
 nav.querySelectorAll("a").forEach(a => {   // moving over a preview runs through the recording
   const still = k => a.firstChild.style.backgroundPositionY = 100 * k / 29 + "%"; still(12);
   a.onpointermove = e => { const r = a.getBoundingClientRect(); still(Math.min(29, Math.max(0, Math.floor(30 * (e.clientX - r.left) / r.width)))); };
@@ -62,8 +72,7 @@ three.addEventListener("replayerror", () => {
 });
 function show() {
   const run = RUNS.find(r => "#" + r.id === location.hash) || RUNS[0];
-  const date = new Date(run.id.slice(0, 10) + "T00:00:00").toLocaleDateString("en-US", {dateStyle: "medium"});
-  detail.textContent = run.sync ? [date, run.name, run.sync].join(" · ") : date;
+  detail.textContent = [label(run, "numeric"), run.task, run.sync].filter(Boolean).join(" · ");
   document.body.classList.remove("video-only");
   film.pause();
   film.controls = false;

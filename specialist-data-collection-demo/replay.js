@@ -220,7 +220,7 @@ async function start() {
   };
   const amber = [.98, .75, .14];
   // own: whose lens it is; view: world to that lens; cut: draw left of this
-  function urdf(own, view, f, fr, W, H, cut) {
+  function urdf(own, view, f, fr, W, H, cut, opacity) {
     const {t, f: frame} = target(W, H), lines = new Float32Array(48);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, cut, H); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(markP.p); gl.uniform2fv(markP.u.u_f, f);
@@ -229,7 +229,7 @@ async function start() {
       lines.set(rgb, 3 * id); gl.uniformMatrix4fv(markP.u.u_view, false, gl16(m)); gl.uniform4f(markP.u.u_color, ...rgb, id / 255); gl.bindVertexArray(p.array); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
     });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(showP.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(showP.u.u_parts, 2); gl.uniform3fv(showP.u.u_line, lines); gl.uniform1f(showP.u.u_wide, 1.7 * dpr); gl.uniform1f(showP.u.u_mix, over); gl.bindVertexArray(lines_); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
+    gl.useProgram(showP.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(showP.u.u_parts, 2); gl.uniform3fv(showP.u.u_line, lines); gl.uniform1f(showP.u.u_wide, 1.7 * dpr); gl.uniform1f(showP.u.u_mix, opacity); gl.bindVertexArray(lines_); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
   }
   const lines_ = gl.createVertexArray();
 
@@ -264,7 +264,13 @@ async function start() {
   const lines = gl.createVertexArray(), still = Float64Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0);
   for (const h of HANDS) hands[h].path = line(hands[h].jaw);
   const span = M.stands && line(Float32Array.from(M.stands.flat())), tiles = [];
-  let showRoom = Boolean(M.scene);
+  let showRoom = Boolean(M.scene), ghost = false;
+  $("ghost").hidden = Boolean(M.filmBytes);
+  $("ghost").onclick = () => {
+    ghost = !ghost;
+    $("ghost").setAttribute("aria-pressed", ghost);
+    dirty = true;
+  };
   $("room").hidden = !showRoom || Boolean(M.filmBytes);
   $("room").onclick = () => {
     showRoom = !showRoom;
@@ -358,26 +364,57 @@ async function start() {
   $("over").oninput = e => { over = e.target.value / 100; dirty = true; };
 
   // ── timeline: each lane is as wide as that gripper is open
-  const track = $("track"), svg = track.querySelector("svg");
-  $("marks").innerHTML = events.map((e, i) => `<button data-i="${i}" style="left:${100 * e.t / END}%" aria-label="${e.name}"><span>${e.name}</span></button>`).join("");
+  const track = $("track"), svg = track.querySelector("svg"), action = $("action");
+  const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  track.setAttribute("aria-valuemax", END);
+  for (const e of events) action.add(new Option(`${clock(e.t)} · ${e.name}`, e.t));
+  action.onchange = () => go(Number(action.value));
+  $("marks").innerHTML = events.map((e, i) => {
+    const duration = (events[i + 1]?.t ?? END) - e.t;
+    return `<button data-i="${i}" style="left:${100 * e.t / END}%;width:${100 * duration / END}%" title="${e.name}" aria-label="${e.name}"><span>${e.name}</span></button>`;
+  }).join("");
+  const tags = [...$("marks").children];
+  let current = -1;
+  function updateTime(t) {
+    const label = clock(t);
+    $("head").style.left = 100 * t / END + "%";
+    if (track.ariaValueText !== label) {
+      track.ariaValueText = label;
+      track.setAttribute("aria-valuenow", Math.floor(t));
+      $("time").textContent = label + " / " + clock(Math.round(END));
+    }
+    const next = events.findLastIndex(e => e.t <= t);
+    if (current === next) return;
+    tags[current]?.removeAttribute("aria-current");
+    tags[next]?.setAttribute("aria-current", "step");
+    action.selectedIndex = current = next;
+  }
   $("marks").onpointerdown = e => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); go(events[b.dataset.i].t); } };
   $("marks").onclick = e => { const b = e.target.closest("button"); if (b && e.detail === 0) go(events[b.dataset.i].t); };
   function lanes() {
-    const w = track.clientWidth, top = 28, lane = 40, n = Math.min(FRAMES, 2 * w), x = t => t / END * w; let out = "";
+    const w = track.clientWidth, top = 24, lane = 32, n = Math.min(FRAMES, 2 * w), x = t => t / END * w; let out = "";
     HANDS.forEach((h, j) => {
       const y = top + lane * (j + .5), half = i => 1 + (lane / 2 - 3) * clamp((hands[h].o[i] / 1000 + .30) / 1.12, 0, 1); let up = "", down = "";
       for (let k = 0; k < n; k++) { const i = Math.round(k / (n - 1) * (FRAMES - 1)), X = (k / (n - 1) * w).toFixed(1); up += `${k ? "L" : "M"}${X} ${(y - half(i)).toFixed(1)}`; down = `L${X} ${(y + half(i)).toFixed(1)}` + down; }
       out += `<path d="${up}${down}Z" fill="var(--${h})" opacity="${held.length ? .34 : .8}"/>`;
       held.filter(s => s.hand === h).forEach((s, k) => { out += `<clipPath id="c-${h}-${k}"><rect x="${x(s.from)}" y="${top}" width="${x(s.to - s.from)}" height="${2 * lane}"/></clipPath><path d="${up}${down}Z" fill="var(--${h})" clip-path="url(#c-${h}-${k})"/>`; });
     });
-    const step = w < 520 ? 30 : 10; for (let s = 0; s <= END; s += step) out += `<text x="${x(s)}" y="126" text-anchor="${s ? "middle" : "start"}">${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</text>`;
-    const tags = [...$("marks").children]; tags.forEach(b => b.firstChild.hidden = false); const wide = tags.map(b => b.firstChild.offsetWidth + 12);   // a name shows only where it fits
-    tags.forEach((b, i) => b.firstChild.hidden = wide[i] > x((events[i + 1]?.t ?? END) - events[i].t));
-    svg.innerHTML = out; svg.setAttribute("viewBox", `0 0 ${w} 128`);
+    const step = w < 520 ? 30 : 10; for (let s = 0; s <= END; s += step) out += `<text x="${x(s)}" y="102" text-anchor="${s ? "middle" : "start"}">${clock(s)}</text>`;
+    // Keep every segment clickable, even when the labels would overlap.
+    tags.forEach(b => b.firstChild.hidden = false);
+    const widths = tags.map(b => b.firstChild.offsetWidth);
+    let end = 0;
+    tags.forEach((b, i) => {
+      const start = x(events[i].t);
+      b.firstChild.hidden = start < end || start + widths[i] > w;
+      if (!b.firstChild.hidden) end = start + widths[i] + 12;
+    });
+    svg.innerHTML = out; svg.setAttribute("viewBox", `0 0 ${w} 104`);
   }
   const ro = new ResizeObserver(() => { lanes(); dirty = true; }); ro.observe(track);
   slide(track, e => { const r = track.getBoundingClientRect(); go((e.clientX - r.left) / r.width * END); });
   addEventListener("keydown", e => {
+    if (e.target === action) return;
     if (e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
     const k = {" ": () => play(!playing), ArrowLeft: () => go(time - 1), ArrowRight: () => go(time + 1), 1: () => inside && enter(null), 2: () => inside !== "left" && enter("left"), 3: () => inside !== "right" && enter("right")}[e.key];
     if (k) { e.preventDefault(); k(); }
@@ -428,6 +465,10 @@ async function start() {
     if (!M.filmBytes) {
       gl.disable(gl.DEPTH_TEST);
       drawScan();
+      if (ghost && fr >= FPS) {
+        urdf(null, view, f, fr - FPS, W, H, W, .25);
+        gl.depthMask(true);
+      }
     }
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     gl.useProgram(partP.p); gl.uniform2fv(partP.u.u_f, f); gl.uniform3f(partP.u.u_up, view[2], view[6], view[10]);
@@ -450,10 +491,10 @@ async function start() {
       gl.disable(gl.BLEND); gl.scissor(0, 0, cut, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, picture); gl.uniform1i(filmP.u.u_film, 1);
       const t = turn(), k = hands[inside].lens; gl.uniformMatrix3fv(filmP.u.u_look, false, [t[0], t[4], t[8], t[1], t[5], t[9], t[2], t[6], t[10]]); gl.uniform2f(filmP.u.u_size, W, H); gl.uniform2fv(filmP.u.u_f, f);
       gl.uniform4f(filmP.u.u_lens, k[0], k[1], k[2], k[3]); gl.uniform4f(filmP.u.u_bend, k[4], k[5], k[6], k[9]); gl.uniform2f(filmP.u.u_tang, k[7], k[8]); gl.uniform1f(filmP.u.u_half, inside === "left" ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
-      if (over > 0 && cut > 0) urdf(inside, view, f, fr, W, H, cut);
+      if (over > 0 && cut > 0) urdf(inside, view, f, fr, W, H, cut, over);
     }
     for (const [id, p] of names) { const c = at(view, p), el = $(id), on = !inside && grow > 3 && c[2] > .25, x = (c[0] / c[2] * f[0] + 1) / 2 * canvas.clientWidth, y = (c[1] / c[2] * f[1] + 1) / 2 * canvas.clientHeight; el.style.visibility = on ? "visible" : "hidden"; if (on) el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
-    const s = Math.floor(now_), label = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; $("head").style.left = 100 * now_ / END + "%"; if (track.ariaValueText !== label) { track.ariaValueText = label; track.setAttribute("aria-valuenow", s); }
+    updateTime(time);
   }
   requestAnimationFrame(frame);
   window.replay = {go, over: v => { over = v; $("over").value = 100 * v; dirty = true; }, play, enter, setWipe, orbit, look, state: () => ({time, speed, filmAt, filmReady, rows, height, drawn, dpr, grow, playing, inside}), still: () => { idle = false; grow = 99; moved = sweep = 1; dirty = true; }};
