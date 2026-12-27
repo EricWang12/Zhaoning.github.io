@@ -1,6 +1,5 @@
-// Replays a recording in 3D (replay.html?r=FOLDER): the scanned room as Gaussian splats, both grippers as CAD, and
-// the finger lenses' film. Data: gripper.json, and in FOLDER motion.json, scene.png (a row is 1024 splats, a splat
-// four RGBA pixels; without one the grippers move over a floor grid) and fingers.mp4 (without it there are no lens views).
+// The room and both 360° views share one scene.png and the tracked grippers in motion.json.
+// Each row packs 1024 splats at four RGBA pixels each. An optional fingers.mp4 adds a camera comparison.
 "use strict";
 {
 const $ = id => document.getElementById(id), HANDS = ["left", "right"];
@@ -22,7 +21,7 @@ const unit = v => { const n = Math.hypot(...v); return v.map(x => x / n); }, cro
 const lookAt = (eye, to) => { const z = unit(to.map((x, i) => x - eye[i])), x = unit(cross(z, [0, 0, 1])), y = cross(z, x); return Float64Array.of(x[0], y[0], z[0], eye[0], x[1], y[1], z[1], eye[1], x[2], y[2], z[2], eye[2]); };
 
 // ── drawing
-const canvas = $("gl"), gl = canvas.getContext("webgl2", {antialias: false, alpha: false, powerPreference: "high-performance"});
+const canvas = $("gl"), gl = canvas.getContext("webgl2", {antialias: false, stencil: true, alpha: false, powerPreference: "high-performance"});
 function unavailable(message) {
   $("say").textContent = message;
   window.frameElement?.dispatchEvent(new Event("replayerror"));
@@ -35,7 +34,7 @@ vec4 project(vec3 p) { return vec4(p.x * u_f.x, -p.y * u_f.y, (p.z * (far + near
 // Each splat is one texel of four whole numbers: 3x16 position, 3x8 log size, 3x8 turn, 3x8 colour, 6 opacity, 2 largest
 const SPLAT_V = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
-uniform usampler2D u_data; uniform mat4 u_view[3]; uniform uvec2 u_ends; uniform vec3 u_low, u_span; uniform vec2 u_logs, u_size; uniform vec4 u_grow; uniform float u_floor;
+uniform usampler2D u_data; uniform mat4 u_view[3]; uniform uvec2 u_ends; uniform vec3 u_low, u_span; uniform vec2 u_logs, u_size; uniform vec4 u_grow; uniform float u_near;
 ${PROJECT}
 in uint a_index; out vec4 v_color; out vec2 v_at;
 void main() {
@@ -53,14 +52,7 @@ void main() {
   s *= mix(1.0, 0.12, young); v_color.rgb += 0.35 * young * (1.0 - young) * 4.0;
   mat4 V = u_view[a_index < u_ends.x ? 1 : a_index < u_ends.y ? 2 : 0];
   vec3 c = (V * vec4(p, 1.0)).xyz;
-  if (c.z < 0.06) return;
-  // Fade nearby scan artifacts that would cover the work area.
-  if (u_ends.y == 0u) {
-    float focus = (V * vec4(u_grow.xyz, 1.0)).z;
-    v_color.a *= smoothstep(focus - 0.07, focus + 0.06, c.z);
-    v_color.a *= smoothstep(u_floor - 0.08, u_floor - 0.02, p.z);
-    if (v_color.a == 0.0) return;
-  }
+  if (c.z < u_near) return;
   mat3 R = mat3(1.0 - 2.0 * (q.z * q.z + q.w * q.w), 2.0 * (q.y * q.z + q.x * q.w), 2.0 * (q.y * q.w - q.x * q.z),
                 2.0 * (q.y * q.z - q.x * q.w), 1.0 - 2.0 * (q.y * q.y + q.w * q.w), 2.0 * (q.z * q.w + q.x * q.y),
                 2.0 * (q.y * q.w + q.x * q.z), 2.0 * (q.z * q.w - q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z));
@@ -115,6 +107,14 @@ precision highp float; in float v_age, v_run; uniform vec4 u_color; uniform floa
 void main() { if (u_dash > 0.0 && fract(v_run / u_dash) > 0.55) discard; float a = u_color.a * (u_dash > 0.0 ? 1.0 : v_age * v_age); color = vec4(u_color.rgb * a, a); }`;
 const FILM_V = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0), 0.0, 1.0); }`;
+const CIRCLE_F = `#version 300 es
+precision highp float;
+uniform vec3 u_disk;
+out vec4 color;
+void main() {
+  if (distance(gl_FragCoord.xy, u_disk.xy) > u_disk.z) discard;
+  color = vec4(.055, .04, .03, 1.0);
+}`;
 const FILM_F = `#version 300 es
 precision highp float; uniform sampler2D u_film; uniform mat3 u_look; uniform vec2 u_size, u_f, u_tang; uniform vec4 u_lens, u_bend; uniform float u_half; out vec4 color;
 void main() {                                                      // the same lens formula the solver uses (MEI)
@@ -131,6 +131,7 @@ function program(vertex, fragment) {
   for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n.replace("[0]", "")] = gl.getUniformLocation(p, n); }
   return {p, u, a: n => gl.getAttribLocation(p, n)};
 }
+const circleP = program(FILM_V, CIRCLE_F);
 const splatP = program(SPLAT_V, SPLAT_F), partP = program(PART_V, PART_F), lineP = program(LINE_V, LINE_F), filmP = program(FILM_V, FILM_F), markP = program(MARK_V, MARK_F), showP = program(FILM_V, SHOW_F);
 const buffer = (data, use = gl.STATIC_DRAW, kind = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(kind, b); gl.bufferData(kind, data, use); return b; };
 
@@ -140,6 +141,10 @@ let P, n = 0, low, span, ends, D, I;
 onmessage = ({data: m}) => {
   if (m.start) { ({low, span, ends} = m); P = new Float32Array(3 * m.count); D = new Float32Array(m.count); I = new Uint32Array(m.count); return; }
   if (m.rows) { const w = new Uint32Array(m.rows); for (let i = 0; i < w.length; i += 4, n++) { P[3 * n] = low[0] + span[0] * (w[i] & 65535) / 65535; P[3 * n + 1] = low[1] + span[1] * (w[i] >>> 16) / 65535; P[3 * n + 2] = low[2] + span[2] * (w[i + 1] & 65535) / 65535; } return; }
+  const result = m.map(sort);
+  postMessage(result, result.map(a => a.buffer));
+};
+function sort(m) {
   let k = 0, near = 1e9, far = 0, from = 0;
   for (const [v, to] of [[m.views[1], ends[0]], [m.views[2], ends[1]], [m.views[0], n]]) {
     for (let i = from; i < Math.min(to, n); i++) {
@@ -153,8 +158,8 @@ onmessage = ({data: m}) => {
   for (let i = 0; i < k; i++) bins[(key[i] = (far - D[i]) * s | 0) + 1]++;
   for (let i = 1; i < 65537; i++) bins[i] += bins[i - 1];
   for (let i = 0; i < k; i++) out[bins[key[i]]++] = I[i];
-  postMessage(out, [out.buffer]);
-};`], {type: "text/javascript"})));
+  return out;
+}`], {type: "text/javascript"})));
 
 // ── files
 async function read(url, size, each, eachLater) {
@@ -198,10 +203,26 @@ async function start() {
     const end = Math.min(full * 16384, count * 16), part = bytes.slice(rows * 16384, end); sorter.postMessage({rows: part.buffer}, [part.buffer]); rows = full; loaded = end / 16; stale = true;
     dirty = true; // Show new rows even when playback starts paused.
   };
-  const splats = gl.createVertexArray(); gl.bindVertexArray(splats);
-  const order = buffer(0, gl.DYNAMIC_DRAW); { const a = splatP.a("a_index"); gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a, 1, gl.UNSIGNED_INT, 0, 0); gl.vertexAttribDivisor(a, 1); }
-  let drawn = 0, sorting = false, stale = true;
-  sorter.onmessage = ({data}) => { gl.bindBuffer(gl.ARRAY_BUFFER, order); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); drawn = data.length; sorting = false; dirty = true; };
+  // The room and both gripper viewpoints share the same splats. Each has its own depth order.
+  const scans = [null, ...HANDS].map(() => {
+    const array = gl.createVertexArray();
+    gl.bindVertexArray(array);
+    const order = buffer(0, gl.DYNAMIC_DRAW), a = splatP.a("a_index");
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribIPointer(a, 1, gl.UNSIGNED_INT, 0, 0);
+    gl.vertexAttribDivisor(a, 1);
+    return {array, order, count: 0};
+  });
+  let sorting = false, stale = true;
+  sorter.onmessage = ({data}) => {
+    data.forEach((indices, i) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, scans[i].order);
+      gl.bufferData(gl.ARRAY_BUFFER, indices, gl.DYNAMIC_DRAW);
+      scans[i].count = indices.length;
+    });
+    sorting = false;
+    dirty = true;
+  };
 
   // grippers
   const white = [.93, .90, .84], tint = {left: [.22, .74, .97], right: [.96, .45, .71]};
@@ -314,42 +335,101 @@ async function start() {
   home.low = home.low.map((v, i) => Math.min(v, home.to[i] - .2));
   home.high = home.high.map((v, i) => Math.max(v, home.to[i] + .2));
   const tip = text => { const el = $("tip"); clearTimeout(tip.off); el.textContent = text; el.style.opacity = 1; tip.off = setTimeout(() => el.style.opacity = 0, 7000); };
-  let focus = home.to;
+  let focus = home.to, stands = false;
   const roomPose = () => {
     const {yaw, pitch, far} = orbit;
     // Follow a reach across the desk while keeping the view steady for small movements.
     const mid = between(time * FPS);
     const delta = [mid[0] - home.to[0], mid[1] - home.to[1], 0];
     const reach = Math.hypot(...delta);
-    const shift = reach > .15 ? 1 - .15 / reach : 0;
+    const shift = !stands && reach > .15 ? 1 - .15 / reach : 0;
     const to = M.scene ? orbit.to.map((x, i) => x + shift * delta[i]) : mid;
     const w = idle ? .22 * Math.sin(performance.now() / 5200) : 0;
     const d = [Math.cos(yaw + w) * Math.cos(pitch), Math.sin(yaw + w) * Math.cos(pitch), Math.sin(pitch)];
     let f = far;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; !stands && i < 3; i++) {
       const lim = d[i] > 0 ? home.high[i] : home.low[i], r = (lim - to[i]) / d[i];
       if (d[i] && r < f) f = Math.max(.15, r);
     }
     focus = to;
     return lookAt(to.map((x, i) => x + d[i] * f), to);
   };
-  const turn = () => { const {yaw, pitch} = look, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); return Float64Array.of(cy, sy * sp, sy * cp, 0, 0, cp, -sp, 0, -sy, cy * sp, cy * cp, 0); };
-  const lensPose = h => mul(mul(pick(hands[h], filmReady ? filmAt * FPS : time * FPS), hands[h].lens_T), turn());
+  const turn = ({yaw, pitch}) => {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return Float64Array.of(cy, sy * sp, sy * cp, 0, 0, cp, -sp, 0, -sy, cy * sp, cy * cp, 0);
+  };
+  const eyes = HANDS.map(h => ({h, el: $("sphere-" + h), yaw: 0, pitch: .22}));
+  const lensPose = (h, angle, frame) => mul(mul(pick(hands[h], frame - hands[h].phase), hands[h].lens_T), turn(angle));
   let pose = roomPose(), from = null, moved = 1, fov = home.fov, fromFov = fov;
-  function enter(h) {
-    if (!M.filmBytes) return; if (inside === h) h = null;
-    inside = h; from = pose; fromFov = fov; moved = calm ? 1 : 0; zoom = 1; look = {yaw: 0, pitch: .3}; $("stage").classList.toggle("inside", !!h);
-    for (const [id, on] of [["room", !h], ["left", h === "left"], ["right", h === "right"]]) $("v-" + id).setAttribute("aria-pressed", on);
-    tip(h ? "Move the divider. Fade the URDF in and out below." : "Drag to look around."); if (h && !calm) { setWipe(.97); sweep = 0; } dirty = true;
+  const midpoint = M.stands?.[0].map((x, i) => (x + M.stands[1][i]) / 2);
+  $("v-stands").hidden = !midpoint;
+  function enter(h, angle) {
+    from = pose; fromFov = fov; moved = calm ? 1 : 0; zoom = 1;
+    idle = false;
+    stands = h === "stands";
+    inside = HANDS.includes(h) ? h : null;
+    if (stands) {
+      const [a,b] = M.stands;
+      orbit.to = [midpoint[0], midpoint[1], midpoint[2] - .12];
+      orbit.yaw = Math.atan2(a[0] - b[0], b[1] - a[1]);
+      orbit.pitch = .08;
+      orbit.far = 1.05;
+    } else if (!inside) {
+      Object.assign(orbit, {to: [...home.to], yaw: home.yaw, pitch: home.pitch, far: home.far});
+    }
+    look.yaw = angle?.yaw ?? 0;
+    look.pitch = angle?.pitch ?? .3;
+    const compare = inside && M.filmBytes;
+    $("stage").classList.toggle("inside", !!inside);
+    $("room").hidden = $("ghost").hidden = !!(inside || stands || M.filmBytes);
+    for (const id of ["room","stands",...HANDS]) $("v-" + id).setAttribute("aria-pressed", id === (h || "room"));
+    tip(compare && !angle ? "Drag the divider to compare." : "Drag to look around.");
+    if (compare && !calm) { setWipe(.97); sweep = 0; }
+    dirty = true;
   }
-  $("v-room").onclick = () => inside ? enter(null) : Object.assign(orbit, {...home, to: [...home.to]}); for (const h of HANDS) { $("v-" + h).onclick = () => inside !== h && enter(h); }
+  $("v-room").onclick = () => enter(null);
+  $("v-stands").onclick = () => enter("stands");
+  for (const {h} of eyes) $("v-" + h).onclick = () => enter(h);
+
+  // The corner views stay attached to the correct lens as the grippers move.
+  function rotate(angle, dx, dy) {
+    angle.yaw = (angle.yaw - dx) % (2 * Math.PI);
+    angle.pitch = clamp(angle.pitch + dy, -Math.PI / 2, Math.PI / 2);
+    dirty = true;
+  }
+  for (const eye of eyes) {
+    const el = eye.el;
+    let start = null, dragged = false;
+    el.onpointerdown = e => {
+      el.setPointerCapture(e.pointerId);
+      start = {x: e.clientX, y: e.clientY, yaw: eye.yaw, pitch: eye.pitch};
+      dragged = false;
+    };
+    el.onpointermove = e => {
+      if (!start) return;
+      const x = e.clientX - start.x, y = e.clientY - start.y;
+      if (!dragged && Math.hypot(x, y) < 4) return;
+      dragged = true;
+      const scale = 2.3 / el.offsetWidth;
+      eye.yaw = start.yaw; eye.pitch = start.pitch;
+      rotate(eye, x * scale, y * scale);
+    };
+    el.onpointerup = el.onpointercancel = () => { start = null; };
+    el.onclick = e => { if (!dragged || !e.detail) enter(eye.h, eye); };
+    el.onkeydown = e => {
+      const arrow = {ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key];
+      if (!arrow) return;
+      e.preventDefault(); e.stopPropagation();
+      rotate(eye, ...arrow);
+    };
+  }
   const fingers = new Map(); let pinch = 0;
   canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); idle = false; pinch = 0; };
   canvas.onpointerup = canvas.onpointercancel = e => { fingers.delete(e.pointerId); pinch = 0; };
   canvas.onpointermove = e => {
     const was = fingers.get(e.pointerId); if (!was) return; const dx = e.clientX - was[0], dy = e.clientY - was[1]; fingers.set(e.pointerId, [e.clientX, e.clientY]); dirty = true;
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) scale(pinch / d); pinch = d; return; }
-    if (inside) { look.yaw = clamp(look.yaw - dx * .003, -1.4, 1.4); look.pitch = clamp(look.pitch + dy * .003, -1.2, 1.4); }
+    if (inside) rotate(look, dx * .003, dy * .003);
     else if (e.shiftKey || e.buttons === 2) { const k = orbit.far / canvas.clientHeight; for (let i = 0; i < 3; i++) orbit.to[i] = clamp(orbit.to[i] - (pose[4 * i] * dx + pose[4 * i + 1] * dy) * k, home.low[i] + .1, home.high[i] - .1); }
     else { orbit.yaw -= dx * .005; orbit.pitch = clamp(orbit.pitch + dy * .005, -.35, 1.45); }
   };
@@ -416,19 +496,19 @@ async function start() {
   addEventListener("keydown", e => {
     if (e.target === action) return;
     if (e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
-    const k = {" ": () => play(!playing), ArrowLeft: () => go(time - 1), ArrowRight: () => go(time + 1), 1: () => inside && enter(null), 2: () => inside !== "left" && enter("left"), 3: () => inside !== "right" && enter("right")}[e.key];
+    const k = {" ": () => play(!playing), ArrowLeft: () => go(time - 1), ArrowRight: () => go(time + 1), 1: () => enter(null), 2: () => inside !== "left" && enter("left"), 3: () => inside !== "right" && enter("right")}[e.key];
     if (k) { e.preventDefault(); k(); }
   });
 
   // ── a frame
   let dirty = true, grow = calm ? 99 : 0, last = performance.now(), best = clamp(devicePixelRatio, 1.25, 1.75), dpr = best, slow = 0, quick = 0, sortedFor = null;
-  const names = M.stands ? [["t-1", M.stands[0]], ["t-0", M.stands[1]], ["t-d", M.stands[0].map((x, i) => (x + M.stands[1][i]) / 2)]] : []; $("t-d").textContent = M.apart || "";
+  const names = M.stands ? [["t-1", M.stands[0]], ["t-0", M.stands[1]], ["t-d", midpoint]] : []; $("t-d").textContent = M.apart || "";
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now;
     if (playing) { if (filmReady && !film.paused) { const t = film.currentTime; time += dt * speed; time = Math.abs(t - time) > .2 ? t : time + (t - time) * .08; } else { time += dt * speed; if (time > END) go(0); } time = clamp(time, 0, END); }
     if (loaded && grow < 12) grow += dt * mix(.55, 2.2, clamp(grow / 2, 0, 1));
     if (moved < 1) moved = Math.min(1, moved + dt / 1.1);
-    if (inside && moved === 1 && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.4); const u = sweep * sweep * (3 - 2 * sweep); setWipe(mix(.97, .5, u)); }
+    if (inside && M.filmBytes && moved === 1 && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.4); const u = sweep * sweep * (3 - 2 * sweep); setWipe(mix(.97, .5, u)); }
     if (!(playing || dirty || idle || moved < 1 || grow < 12)) return; dirty = false;
     if (!playing) { dpr = best; slow = quick = 0; }
     else if (rows === height) {
@@ -440,66 +520,116 @@ async function start() {
     }
     const W = Math.max(1, Math.round(canvas.clientWidth * dpr)), H = Math.max(1, Math.round(canvas.clientHeight * dpr)); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
 
-    const e = moved * moved * (3 - 2 * moved), to = inside ? lensPose(inside) : roomPose(), tall = H > W ? Math.min(1.5, Math.sqrt(H / W)) : 1, want = inside ? M.lensFov * zoom * Math.min(1.2, tall) : home.fov * tall;
+    const fr = inside && filmReady ? filmAt * FPS + hands[inside].phase : time * FPS;
+    const e = moved * moved * (3 - 2 * moved), to = inside ? lensPose(inside, look, fr) : roomPose();
+    const tall = H > W ? Math.min(1.5, Math.sqrt(H / W)) : 1;
+    const want = inside ? M.lensFov * zoom * Math.min(1.2, tall) : stands ? Math.max(.84, 2 * Math.atan(.81 * H / W)) : home.fov * tall;
     pose = moved < 1 ? blend(from, to, e) : to; fov = mix(fromFov, want, moved < 1 ? e : 1);
-    const view = inv(pose), fy = 1 / Math.tan(fov / 2), f = [fy * H / W, fy], now_ = inside && filmReady ? filmAt : time, fr = now_ * FPS + (inside ? hands[inside].phase : 0);
-    const views = [view, ...movers.map(m => mul(view, pick(m, fr)))];
-    const key = views.flatMap(v => [...v]).concat(f);
-    if (!sorting && rows && (stale || !sortedFor || key.some((x, i) => Math.abs(x - sortedFor[i]) > .002))) {
+    const view = inv(pose), fy = 1 / Math.tan(fov / 2), f = [fy * H / W, fy];
+    function projection(view, f) {
+      return {views: [view, ...movers.map(m => mul(view, pick(m, fr)))], f, tx: 1.12 / f[0], ty: 1.12 / f[1]};
+    }
+    const cameras = [projection(view, f)];
+    if (!inside) for (const eye of eyes) {
+      const lens = lensPose(eye.h, eye, fr);
+      cameras.push(projection(inv(lens), [.84, .84]));
+    }
+    const key = cameras.flatMap(c => c.views.flatMap(v => [...v]).concat(c.f));
+    if (!sorting && rows && (stale || key.length !== sortedFor?.length || key.some((x, i) => Math.abs(x - sortedFor[i]) > .002))) {
       sorting = true; stale = false; sortedFor = key;
-      sorter.postMessage({views, tx: 1.12 / f[0], ty: 1.12 / f[1]});
+      sorter.postMessage(cameras);
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST); gl.clearColor(.055, .04, .03, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const full = inside && moved === 1 && filmReady, cut = Math.round(W * wipe);
+    // The December 15 comparison only has front-lens footage. Beyond it show the scan.
+    const compare = inside && M.filmBytes && Math.cos(look.yaw) * Math.cos(look.pitch) > .36;
+    $("stage").classList.toggle("compare", !!compare);
+    const full = compare && moved === 1 && filmReady, cut = Math.round(W * wipe);
     if (full) { gl.enable(gl.SCISSOR_TEST); gl.scissor(cut, 0, W - cut, H); }
-    function drawScan() {
-      if (!drawn || !showRoom) return;
+    function drawScan(index = 0, width = W, height = H) {
+      const {views, f} = cameras[index], {count, array} = scans[index];
+      if (!count || (!index && !showRoom && !inside && !stands)) return;
       gl.useProgram(splatP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, table); gl.uniform1i(splatP.u.u_data, 0);
       const all = new Float32Array(48); views.forEach((v, i) => all.set(gl16(v), 16 * i)); gl.uniformMatrix4fv(splatP.u.u_view, false, all);
-      gl.uniform2ui(splatP.u.u_ends, ...meta.ends); gl.uniform3fv(splatP.u.u_low, meta.low); gl.uniform3fv(splatP.u.u_span, meta.span); gl.uniform2fv(splatP.u.u_logs, meta.logs); gl.uniform2f(splatP.u.u_size, W, H); gl.uniform2fv(splatP.u.u_f, f); gl.uniform4f(splatP.u.u_grow, ...focus, grow); gl.uniform1f(splatP.u.u_floor, M.floor);
-      gl.bindVertexArray(splats); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, drawn);
+      gl.uniform2ui(splatP.u.u_ends, ...meta.ends); gl.uniform3fv(splatP.u.u_low, meta.low); gl.uniform3fv(splatP.u.u_span, meta.span); gl.uniform2fv(splatP.u.u_logs, meta.logs); gl.uniform2f(splatP.u.u_size, width, height);
+      gl.uniform2fv(splatP.u.u_f, f);
+      gl.uniform4f(splatP.u.u_grow, ...focus, index ? 99 : grow);
+      // Only the dedicated stand view cuts away the foreground in front of both markers.
+      let near = .06;
+      if (stands && !index) near = Math.max(near, Math.min(...M.stands.map(p => at(view, p)[2])) - .14);
+      gl.uniform1f(splatP.u.u_near, near);
+      gl.bindVertexArray(array); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
     // In the side-by-side replays the static scan is a backdrop for the tracked grippers.
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (!M.filmBytes) {
       gl.disable(gl.DEPTH_TEST);
       drawScan();
-      if (ghost && fr >= FPS) {
+      if (ghost && !inside && !stands && fr >= FPS) {
         urdf(null, view, f, fr - FPS, W, H, W, .25);
         gl.depthMask(true);
       }
     }
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-    gl.useProgram(partP.p); gl.uniform2fv(partP.u.u_f, f); gl.uniform3f(partP.u.u_up, view[2], view[6], view[10]);
-    for (const h of HANDS) each(h, view, fr, (p, m, j) => {
-      if (p.link === "camera" && inside === h && moved > .5) return;
-      gl.uniformMatrix4fv(partP.u.u_view, false, gl16(m)); gl.uniform3fv(partP.u.u_color, p.link === "camera" ? (p.name === "x3_lens" ? [.05, .05, .06] : [.16, .15, .15]) : j ? white.map((x, i) => mix(x, tint[h][i], .78)) : white);
-      gl.bindVertexArray(p.array); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
-    });
-    gl.depthMask(false); gl.enable(gl.BLEND);
+    function drawHands(index, own) {
+      const {views: [view], f} = cameras[index];
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.useProgram(partP.p); gl.uniform2fv(partP.u.u_f, f); gl.uniform3f(partP.u.u_up, view[2], view[6], view[10]);
+      for (const h of HANDS) each(h, view, fr, (p, m, j) => {
+        if (p.link === "camera" && own === h) return;
+        gl.uniformMatrix4fv(partP.u.u_view, false, gl16(m)); gl.uniform3fv(partP.u.u_color, p.link === "camera" ? (p.name === "x3_lens" ? [.05, .05, .06] : [.16, .15, .15]) : j ? white.map((x, i) => mix(x, tint[h][i], .78)) : white);
+        gl.bindVertexArray(p.array); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
+      });
+      gl.depthMask(false); gl.enable(gl.BLEND);
+    }
+    drawHands(0, moved > .5 ? inside : null);
     const trails = strength => {
       gl.useProgram(lineP.p); gl.bindVertexArray(lines); gl.uniformMatrix4fv(lineP.u.u_view, false, gl16(view)); gl.uniform2fv(lineP.u.u_f, f); gl.uniform2f(lineP.u.u_size, W, H); gl.uniform1f(lineP.u.u_dash, 0);
       if (!inside) for (const h of HANDS) { const b = clamp(Math.floor(fr), 1, FRAMES - 1), a = Math.max(0, b - Math.round(3.5 * FPS)); hands[h].path(a); gl.uniform1f(lineP.u.u_wide, 7 * dpr); gl.uniform1f(lineP.u.u_count, b - a); gl.uniform4f(lineP.u.u_color, ...tint[h], strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b - a); }
-      if (!showRoom) { floor(0); gl.uniform1f(lineP.u.u_wide, 4 * dpr); gl.uniform1f(lineP.u.u_count, 1e9); gl.uniform1f(lineP.u.u_dash, 1e6); gl.uniform4f(lineP.u.u_color, .73, .66, .58, .4 * strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, tiles.length / 6); }
-      if (!inside && grow > 3 && span) { span(0); gl.uniform1f(lineP.u.u_wide, 3 * dpr); gl.uniform1f(lineP.u.u_count, 1); gl.uniform1f(lineP.u.u_dash, .04); gl.uniform4f(lineP.u.u_color, .97, .93, .88, strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); }
+      if (!showRoom && !inside && !stands) { floor(0); gl.uniform1f(lineP.u.u_wide, 4 * dpr); gl.uniform1f(lineP.u.u_count, 1e9); gl.uniform1f(lineP.u.u_dash, 1e6); gl.uniform4f(lineP.u.u_color, .73, .66, .58, .4 * strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, tiles.length / 6); }
+      if (!inside && (showRoom || stands) && grow > 3 && span) { span(0); gl.uniform1f(lineP.u.u_wide, 3 * dpr); gl.uniform1f(lineP.u.u_count, 1); gl.uniform1f(lineP.u.u_dash, .04); gl.uniform4f(lineP.u.u_color, .97, .93, .88, strength); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); }
     };
     trails(.95);
     if (M.filmBytes) drawScan();
     gl.disable(gl.DEPTH_TEST); trails(.28);
     if (full) {
       gl.disable(gl.BLEND); gl.scissor(0, 0, cut, H); gl.useProgram(filmP.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, picture); gl.uniform1i(filmP.u.u_film, 1);
-      const t = turn(), k = hands[inside].lens; gl.uniformMatrix3fv(filmP.u.u_look, false, [t[0], t[4], t[8], t[1], t[5], t[9], t[2], t[6], t[10]]); gl.uniform2f(filmP.u.u_size, W, H); gl.uniform2fv(filmP.u.u_f, f);
+      const t = turn(look), k = hands[inside].lens; gl.uniformMatrix3fv(filmP.u.u_look, false, [t[0], t[4], t[8], t[1], t[5], t[9], t[2], t[6], t[10]]); gl.uniform2f(filmP.u.u_size, W, H); gl.uniform2fv(filmP.u.u_f, f);
       gl.uniform4f(filmP.u.u_lens, k[0], k[1], k[2], k[3]); gl.uniform4f(filmP.u.u_bend, k[4], k[5], k[6], k[9]); gl.uniform2f(filmP.u.u_tang, k[7], k[8]); gl.uniform1f(filmP.u.u_half, inside === "left" ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
       if (over > 0 && cut > 0) urdf(inside, view, f, fr, W, H, cut, over);
     }
-    for (const [id, p] of names) { const c = at(view, p), el = $(id), on = !inside && grow > 3 && c[2] > .25, x = (c[0] / c[2] * f[0] + 1) / 2 * canvas.clientWidth, y = (c[1] / c[2] * f[1] + 1) / 2 * canvas.clientHeight; el.style.visibility = on ? "visible" : "hidden"; if (on) el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
+    for (const [id, p] of names) {
+      const c = at(view,p), el = $(id);
+      const x = (c[0] / c[2] * f[0] + 1) * canvas.clientWidth / 2;
+      const scale = f[1] * canvas.clientHeight / (2 * c[2]);
+      const y = canvas.clientHeight / 2 + (c[1] + (id === "t-d" ? 0 : .17)) * scale;
+      const on = !inside && (showRoom || stands) && grow > 3 && c[2] > .25 && x > 0 && y > 0 && x < canvas.clientWidth && y < canvas.clientHeight;
+      el.style.visibility = on ? "visible" : "hidden";
+      if (on) el.style.transform = `translate(${x}px,${y}px) translate(-50%,${id === "t-d" ? "-50%" : "0%"})`;
+    }
+    if (!inside) {
+      // Draw the lens views directly into two circular regions of this canvas.
+      gl.enable(gl.STENCIL_TEST);
+      for (const [i, {h, el}] of eyes.entries()) {
+        const size = Math.round(el.offsetWidth * dpr), x = Math.round(el.offsetLeft * dpr), y = H - Math.round(el.offsetTop * dpr) - size;
+        gl.viewport(x, y, size, size);
+        gl.depthMask(true); gl.clear(gl.STENCIL_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+        gl.useProgram(circleP.p); gl.uniform3f(circleP.u.u_disk, x + size/2, y + size/2, size/2);
+        gl.bindVertexArray(lines_); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        gl.enable(gl.BLEND);
+        drawScan(i+1, size, size);
+        drawHands(i+1, h);
+      }
+      gl.disable(gl.STENCIL_TEST);
+    }
     updateTime(time);
   }
   requestAnimationFrame(frame);
-  window.replay = {go, over: v => { over = v; $("over").value = 100 * v; dirty = true; }, play, enter, setWipe, orbit, look, state: () => ({time, speed, filmAt, filmReady, rows, height, drawn, dpr, grow, playing, inside}), still: () => { idle = false; grow = 99; moved = sweep = 1; dirty = true; }};
+  window.replay = {go, over: v => { over = v; $("over").value = 100 * v; dirty = true; }, play, enter, setWipe, orbit, look, state: () => ({time, speed, filmAt, filmReady, rows, height, drawn: scans[0].count, dpr, grow, playing, inside}), still: () => { idle = false; grow = 99; moved = sweep = 1; dirty = true; }};
 
-  document.body.classList.toggle("bare", !M.filmBytes); if (M.scene) await readPng(FOLDER + "scene.png", M.sceneBytes, 16384, take); $("load").classList.add("gone"); tip($("tip").textContent); if (!calm) play(true);
+  if (M.scene) await readPng(FOLDER + "scene.png", M.sceneBytes, 16384, take); $("load").classList.add("gone"); tip($("tip").textContent); if (!calm) play(true);
   if (!M.filmBytes) return;
   const clip = await read(FOLDER + "fingers.mp4", M.filmBytes); film.src = URL.createObjectURL(new Blob(clip, {type: "video/mp4"}));
   film.onloadeddata = () => { if (filmReady) return; filmReady = true; film.currentTime = time; if (playing) play(true); };

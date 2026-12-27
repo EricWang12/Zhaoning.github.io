@@ -30,7 +30,7 @@ nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;
 .video-only iframe{display:none}
 .video-only #two{grid-column:1/-1;justify-self:center;max-width:100%}
 @media(min-width:821px) and (min-aspect-ratio:6/5){nav a{max-width:max(150px,35dvh)}}
-@media(max-width:820px),(max-aspect-ratio:6/5){body{height:auto;display:flex;flex-direction:column}iframe{height:clamp(370px,166px + 63vw,60dvh)}#two{height:auto;width:100%;max-width:620px;align-self:center}header{order:-2}nav{order:-1;padding:3px 12px 12px;gap:8px}nav b,nav span{padding:0 5px}nav b{font-size:13px;margin-top:3px}nav span{font-size:12px;margin-bottom:4px}}
+@media(max-width:820px),(max-aspect-ratio:6/5){body{height:auto;display:flex;flex-direction:column}iframe{height:clamp(420px,220px + 63vw,60dvh)}#two{height:auto;width:100%;max-width:620px;align-self:center}header{order:-2}nav{order:-1;padding:3px 12px 12px;gap:8px}nav b,nav span{padding:0 5px}nav b{font-size:13px;margin-top:3px}nav span{font-size:12px;margin-bottom:4px}}
 @media(max-width:620px){nav{flex-wrap:wrap}nav a{flex:0 0 calc((100% - 16px)/3)}nav small{font-size:11px;top:3px;right:3px}#detail{font-size:13px}}
 @media(max-width:374px){nav b{font-size:12px}nav span{font-size:11px}}
 </style>
@@ -42,7 +42,7 @@ nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;
 <nav aria-label="Recordings"></nav>
 <script>
 "use strict";
-// Each folder contains motion.json, 2d.mp4, preview.jpg and scene.png. Lens views also use fingers.mp4.
+// Each folder contains motion.json, 2d.mp4, preview.jpg and scene.png. The camera comparison uses fingers.mp4 when available.
 const RUNS = [
   {id: "2026-12-26-1", take: 1, task: "Single bit", duration: "0:33", sync: "Audio sync"},
   {id: "2026-12-26-2", take: 2, task: "Two holders", duration: "1:09", sync: "Audio sync"},
