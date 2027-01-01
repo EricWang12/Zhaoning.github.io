@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101413" />
+    <title>UMI Scene Lab · Interactive reconstructions</title>
+    <meta
+      name="description"
+      content="Explore reconstructed workspaces in 3D. Follow two UMI grippers from a room overview to individual contacts and compare fitted motion with MuJoCo physics."
+    />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="lab.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./" aria-label="UMI Scene Lab home"
+        ><img alt="" src="mark.svg" width="32" height="32" /><strong>UMI</strong
+        ><span>Scene Lab</span></a
+      >
+      <nav id="scenes" aria-label="Reconstructed scenes"></nav>
+      <div class="actions">
+        <button id="help" title="Viewer guide" aria-label="Viewer guide">
+          <i data-icon="help"></i><span>Guide</span>
+        </button>
+        <button
+          id="share"
+          title="Copy link to this view"
+          aria-label="Copy link to this view"
+        >
+          <i data-icon="link"></i><span>Copy link</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="3D reconstruction">
+        <img id="poster" alt="Reconstructed room" fetchpriority="high" />
+        <div id="world"></div>
+        <div class="toolbar">
+          <nav class="views" aria-label="Camera">
+            <button data-view="room"><i data-icon="room"></i>Room</button>
+            <button data-view="eye"><i data-icon="eye"></i>Wrist</button>
+            <button data-view="detail"><i data-icon="cube"></i>Object</button>
+          </nav>
+          <div class="tools">
+            <button
+              id="reset"
+              title="Reset camera (R)"
+              aria-label="Reset camera"
+            >
+              <i data-icon="reset"></i>
+            </button>
+            <button id="expand" title="Expand (F)" aria-label="Expand">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+        </div>
+        <button id="hotspot" hidden title="Focus on the manipulation">
+          <span class="pin"></span><span id="targetLabel"></span>
+        </button>
+        <div id="load" role="status">
+          <span class="spinner"></span><span id="progress">Loading room</span>
+        </div>
+        <div class="camera">
+          <div class="camera-left">
+            <button id="focus" class="accent">
+              <i data-icon="focus"></i><span>Focus task</span>
+            </button>
+            <button id="runTask" hidden>
+              <i data-icon="play"></i><span>Play task</span>
+            </button>
+            <label class="option" id="angles"
+              ><i data-icon="camera"></i
+              ><select id="angle" aria-label="Viewpoint"></select
+            ></label>
+            <button id="hand" hidden>
+              <i data-icon="eye"></i><span>Wrist 1</span>
+            </button>
+            <button id="side" hidden><i data-icon="sun"></i>Side light</button>
+          </div>
+          <span class="hint"
+            ><i data-icon="orbit"></i>Drag to orbit · Scroll to zoom</span
+          >
+        </div>
+      </section>
+      <aside>
+        <div class="intro">
+          <div class="overline">Manipulation tasks</div>
+          <h1 id="sceneTitle"></h1>
+          <p id="summary"></p>
+        </div>
+        <nav id="tasks" aria-label="Manipulation tasks"></nav>
+        <div id="tools">
+          <div class="row">
+            <h2>Motion</h2>
+            <label class="option"
+              ><select id="mode" aria-label="Motion source"></select
+            ></label>
+          </div>
+          <p id="modeNote"></p>
+          <div id="tests" hidden></div>
+          <div id="materials" hidden></div>
+          <div id="display">
+            <div class="row">
+              <h2>Lighting</h2>
+              <label class="option"
+                ><i data-icon="sun"></i
+                ><select id="light" aria-label="Lighting"></select
+              ></label>
+            </div>
+            <div class="row" id="toggles">
+              <button data-switch="hands" role="switch" aria-checked="true">
+                Grippers
+              </button>
+              <button data-switch="shell" role="switch" aria-checked="false">
+                Colliders
+              </button>
+              <button data-switch="contact" role="switch" aria-checked="false">
+                Contacts
+              </button>
+            </div>
+          </div>
+          <output id="forces" hidden></output>
+        </div>
+      </aside>
+    </main>
+    <footer aria-label="Playback">
+      <div class="transport">
+        <button id="prev" aria-label="Previous task" title="Previous task">
+          <i data-icon="prev"></i>
+        </button>
+        <button
+          id="play"
+          class="accent"
+          aria-label="Play"
+          title="Play or pause (Space)"
+        >
+          <i data-icon="play"></i>
+        </button>
+        <button id="next" aria-label="Next task" title="Next task">
+          <i data-icon="next"></i>
+        </button>
+      </div>
+      <div class="clock"><span id="now">00:00</span><span id="end"></span></div>
+      <div id="timeline">
+        <div id="clips"></div>
+        <input
+          id="seek"
+          aria-label="Playback position"
+          type="range"
+          min="0"
+          max="1"
+          step="1"
+          value="0"
+        />
+      </div>
+      <label class="option speed"
+        ><select id="speed" aria-label="Playback speed"></select
+      ></label>
+    </footer>
+    <dialog id="guide">
+      <div class="row">
+        <h2>Explore the reconstruction</h2>
+        <button id="dismiss" aria-label="Close">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p>
+        Each scene starts with synchronized wrist recordings from two UMI
+        grippers. The room, tools and grippers are 3D meshes. Displays and
+        personal items have replacement textures.
+      </p>
+      <dl>
+        <dt>Room</dt>
+        <dd>
+          Select a task or its marker to fly to the work area. Drag to orbit,
+          right-drag to pan, scroll or pinch to zoom.
+        </dd>
+        <dt>Wrist</dt>
+        <dd>Look through either simulated gripper camera.</dd>
+        <dt>Object</dt>
+        <dd>
+          Inspect the surface in isolation. Select a material to see its contact
+          shapes and estimated sliding friction.
+        </dd>
+        <dt>Motion</dt>
+        <dd>
+          Fitted replay uses image estimates and interpolation. MuJoCo uses
+          adjusted wrist targets or recorded controls. Grasp tests replay
+          simulations with one setting varied at a time.
+        </dd>
+        <dt>Keys</dt>
+        <dd>
+          Space plays or pauses. Left and right step one frame. F expands the
+          view. R resets the camera.
+        </dd>
+      </dl>
+      <a href="notices.txt" target="_blank" rel="noopener"
+        >Credits and licenses</a
+      >
+    </dialog>
+    <dialog id="copy">
+      <div class="row">
+        <h2>Share this view</h2>
+        <button id="closeCopy" aria-label="Close">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <input id="url" aria-label="Link to this view" readonly />
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Enable JavaScript to explore this scene.</noscript>
+  </body>
+</html>
