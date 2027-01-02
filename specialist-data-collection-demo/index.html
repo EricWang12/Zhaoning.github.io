@@ -30,11 +30,14 @@ nav span{color:var(--dim);font-size:13px;margin-bottom:7px}
 nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;background:#100c09d9;font-variant-numeric:tabular-nums}
 .simulation img{display:block;width:100%;aspect-ratio:8/3;object-fit:cover}
 .simulation small{background:#fbbf24;color:var(--bg);font-weight:600}
+.physics img{object-fit:contain;background:#343a3b}
+.physics small{background:#c4f38d}
 .video-only iframe{display:none}
 .video-only #two{grid-column:1/-1;justify-self:center;max-width:100%}
 @media(min-width:821px) and (min-aspect-ratio:6/5){nav a{max-width:max(150px,35dvh)}}
 @media(max-width:820px),(max-aspect-ratio:6/5){body{height:auto;display:flex;flex-direction:column}iframe{height:clamp(420px,220px + 63vw,60dvh)}#two{height:auto;width:100%;max-width:620px;align-self:center}header{order:-2}nav{order:-1;padding:3px 12px 12px;gap:8px}}
-@media(max-width:1100px),(max-aspect-ratio:6/5){nav{gap:8px;padding-inline:12px}nav b,nav span{padding:0 5px}nav b{font-size:13px;margin-top:3px}nav span{font-size:12px;margin-bottom:4px}nav small{font-size:11px;top:3px;right:3px}}
+@media(max-width:1200px),(max-aspect-ratio:6/5){nav{gap:8px;padding-inline:12px}nav b,nav span{padding:0 5px}nav b{font-size:13px;margin-top:3px}nav span{font-size:12px;margin-bottom:4px}nav small{font-size:11px;top:3px;right:3px}}
+@media(min-width:821px) and (max-width:950px){nav b,nav span{font-size:11px}nav small{font-size:10px;padding:1px 4px}}
 @media(max-width:820px){
   nav{flex-wrap:wrap}
   nav>a{flex-basis:calc((100% - 24px)/4)}
@@ -53,10 +56,16 @@ nav small{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;
 <iframe id="three" title="3D view"></iframe>
 <figure id="two"><video muted playsinline loop preload="auto" aria-label="Both grippers drawn into each hand's camera picture"></video><span>Left camera</span><span>Right camera</span></figure>
 <nav aria-label="Simulations and recordings">
-  <a class="simulation" href="./cable-transfer/">
-    <img src="./cable-transfer/focus-cable-transfer-cable.webp" alt="">
-    <b>Cable transfer</b><span>Dec 30 · Take 1</span><small>Simulation →</small>
-  </a>
+  <div class="pair" role="group" aria-label="Cable transfer">
+    <a class="simulation" href="./cable-transfer/">
+      <img src="./cable-transfer/focus-cable-transfer-cable.webp" alt="">
+      <b>Cable transfer</b><span>Dec 30 · Take 1</span><small>Replay →</small>
+    </a>
+    <a class="simulation physics" href="./contact-lab/?at=lift">
+      <img src="./cable-transfer/object-cable-transfer-cable.webp" alt="">
+      <b>Cable transfer</b><span>Dec 30 · Take 1</span><small>Live physics →</small>
+    </a>
+  </div>
 </nav>
 <script>
 "use strict";

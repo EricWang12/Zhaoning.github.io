@@ -1,0 +1,1497 @@
+<mujoco model="Cable transfer">
+  <compiler angle="radian" autolimits="true" balanceinertia="true" />
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="7" iterations="70" solver="Newton" tolerance="1e-9" />
+  <default>
+    <geom solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    <default class="surface_jacket_pad">
+      <pair condim="6" friction="1.18 1.18 0.0052 0.0011 0.0011" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+    <default class="surface_jacket_desk">
+      <pair condim="4" friction="0.48 0.48 0.0017 0 0" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+    <default class="surface_overmold_pad">
+      <pair condim="6" friction="1.34 1.34 0.0058 0.0012 0.0012" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+    <default class="surface_overmold_desk">
+      <pair condim="4" friction="0.41 0.41 0.0016 0 0" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+    <default class="surface_plug_pad">
+      <pair condim="6" friction="0.84 0.84 0.003 0.0006 0.0006" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+    <default class="surface_plug_desk">
+      <pair condim="4" friction="0.27 0.27 0.001 0 0" solref="0.004 1" solimp="0.92 0.98 0.0015" />
+    </default>
+  </default>
+  <asset>
+    <mesh name="left_tip_00000" content_type="model/stl" file="left_tip_00000.stl" />
+    <mesh name="left_tip_00001" content_type="model/stl" file="left_tip_00001.stl" />
+    <mesh name="left_tip_00002" content_type="model/stl" file="left_tip_00002.stl" />
+    <mesh name="left_tip_00003" content_type="model/stl" file="left_tip_00003.stl" />
+    <mesh name="left_tip_00004" content_type="model/stl" file="left_tip_00004.stl" />
+    <mesh name="left_tip_00005" content_type="model/stl" file="left_tip_00005.stl" />
+    <mesh name="left_tip_00006" content_type="model/stl" file="left_tip_00006.stl" />
+    <mesh name="left_tip_00007" content_type="model/stl" file="left_tip_00007.stl" />
+    <mesh name="left_tip_00008" content_type="model/stl" file="left_tip_00008.stl" />
+    <mesh name="left_tip_00009" content_type="model/stl" file="left_tip_00009.stl" />
+    <mesh name="left_tip_00010" content_type="model/stl" file="left_tip_00010.stl" />
+    <mesh name="left_tip_00011" content_type="model/stl" file="left_tip_00011.stl" />
+    <mesh name="left_tip_00012" content_type="model/stl" file="left_tip_00012.stl" />
+    <mesh name="left_tip_00013" content_type="model/stl" file="left_tip_00013.stl" />
+    <mesh name="right_tip_00000" content_type="model/stl" file="right_tip_00000.stl" />
+    <mesh name="right_tip_00001" content_type="model/stl" file="right_tip_00001.stl" />
+    <mesh name="right_tip_00002" content_type="model/stl" file="right_tip_00002.stl" />
+    <mesh name="right_tip_00003" content_type="model/stl" file="right_tip_00003.stl" />
+    <mesh name="right_tip_00004" content_type="model/stl" file="right_tip_00004.stl" />
+    <mesh name="right_tip_00005" content_type="model/stl" file="right_tip_00005.stl" />
+    <mesh name="right_tip_00006" content_type="model/stl" file="right_tip_00006.stl" />
+    <mesh name="right_tip_00007" content_type="model/stl" file="right_tip_00007.stl" />
+    <mesh name="right_tip_00008" content_type="model/stl" file="right_tip_00008.stl" />
+    <mesh name="right_tip_00009" content_type="model/stl" file="right_tip_00009.stl" />
+    <mesh name="right_tip_00010" content_type="model/stl" file="right_tip_00010.stl" />
+    <mesh name="right_tip_00011" content_type="model/stl" file="right_tip_00011.stl" />
+    <mesh name="right_tip_00012" content_type="model/stl" file="right_tip_00012.stl" />
+    <mesh name="right_tip_00013" content_type="model/stl" file="right_tip_00013.stl" />
+  </asset>
+  <worldbody>
+    <geom name="desk0" type="box" size="0.713 0.36 0.014" pos="0.223 0.18 -0.014" rgba="0.49 0.275 0.139 1" friction="0.42 0.002 0.0003" />
+    <geom name="desk1" type="box" size="0.3605 0.63 0.014" pos="-0.8505 -0.09 -0.014" rgba="0.49 0.275 0.139 1" friction="0.42 0.002 0.0003" />
+    <geom name="keyboard" type="box" size="0.217 0.067 0.0095" pos="0.06 0.086 0.0095" euler="0 0 0.046" rgba="0.12 0.12 0.13 1" />
+    <geom name="floor" type="plane" size="3 3 0.02" pos="0 0 -0.74" rgba="0.27 0.26 0.25 1" />
+    <light pos="0.4 -0.65 1.8" dir="-0.26 0.25 -1" />
+    <body name="h0_target" pos="0.31 -0.18 0.34" mocap="true" />
+    <body name="h0_base" gravcomp="1" pos="0.31 -0.18 0.34">
+      <inertial pos="-0.0190715 -0.000146946 -0.022729" quat="0.00293517 0.485572 0.0127805 0.874098" mass="0.108801" diaginertia="6.43481e-05 5.37744e-05 3.49106e-05" />
+      <geom name="h0_base_collider_0" size="0.014 0.01925 0.025" pos="-0.005 0 -0.014" quat="0.499998 0.5 0.5 -0.500002" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <geom name="h0_base_collider_1" size="0.008325 0.025 0.014265" pos="0.00095 0 -0.02416" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <geom name="h0_base_collider_2" size="0.02308 0.02501 0.014265" pos="-0.03091 0 -0.02005" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <geom name="h0_base_collider_3" size="0.007915 0.025005 0.014265" pos="-0.05252 0 -0.04406" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <geom name="h0_base_collider_4" size="0.011375 0.023 0.05675" pos="-0.0374 0 0.00794" quat="1.30664e-06 0.984808 2.30396e-07 -0.173648" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <geom name="h0_base_collider_5" size="0.01581" pos="-0.02499 0 0.04202" quat="0.707105 0 0 -0.707108" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+      <body name="h0_base_tag" gravcomp="1">
+        <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+      </body>
+      <body name="h0_camera" pos="-0.025 0 0.042" quat="0.984808 0 0.173648 0" gravcomp="1">
+        <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+      </body>
+      <body name="h0_insta_360_x3" pos="-0.0568079 0 -0.0453914" quat="0.984808 0 0.173648 0" gravcomp="1">
+        <inertial pos="0.000525667 -0.000152311 0.0574106" quat="0.999996 -0.000818547 -0.00276958 0.000453984" mass="0.138" diaginertia="0.000168046 0.00015128 2.70134e-05" />
+      </body>
+      <body name="h0_left_finger" pos="0 0.0125 -0.008" gravcomp="1">
+        <inertial pos="0.0357084 0.0143746 -0.00937997" quat="-0.072019 0.729593 -0.0814526 0.675184" mass="0.0362265" diaginertia="3.1619e-05 3.08228e-05 5.01364e-06" />
+        <joint name="h0_left_finger" range="-0.349066 0.698132" actuatorfrcrange="-3 3" damping="0.004" armature="0.000075" />
+        <geom name="h0_left_tip_00000" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00000" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00001" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00001" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00002" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00002" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00003" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00003" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00004" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00004" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00005" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00005" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00006" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00006" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00007" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00007" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00008" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00008" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00009" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00009" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00010" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00010" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00011" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00011" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00012" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00012" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_tip_00013" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00013" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_left_finger_collider_0" size="0.020575 0.0131 0.00489" pos="0.00247 0.013575 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <geom name="h0_left_finger_collider_1" size="0.01348 0.02721 0.00489" pos="0.04279 0.02102 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <geom name="h0_left_finger_collider_2" size="0.0035 0.02021 0.0075" pos="0.04645 0.016 -0.0252" quat="0.696459 0.122241 -0.122241 -0.696462" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <body name="h0_left_finger_tag" pos="0.04 0.0225 0" gravcomp="1">
+          <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+        </body>
+      </body>
+      <body name="h0_right_finger" pos="0 -0.0125 -0.008" gravcomp="1">
+        <inertial pos="0.0357756 -0.0144186 -0.0093882" quat="0.0756997 0.728903 0.0870547 0.674827" mass="0.0361589" diaginertia="3.14922e-05 3.07274e-05 4.97482e-06" />
+        <joint name="h0_right_finger" range="-0.698132 0.349066" actuatorfrcrange="-3 3" frictionloss="0.02" damping="0.004" armature="0.000075" />
+        <geom name="h0_right_tip_00000" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00000" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00001" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00001" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00002" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00002" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00003" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00003" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00004" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00004" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00005" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00005" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00006" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00006" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00007" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00007" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00008" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00008" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00009" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00009" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00010" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00010" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00011" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00011" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00012" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00012" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_tip_00013" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00013" group="3" contype="2" conaffinity="5" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h0_right_finger_collider_0" size="0.02057 0.01308 0.00489" pos="0.00258 -0.01357 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <geom name="h0_right_finger_collider_1" size="0.01331 0.02717 0.00489" pos="0.04283 -0.02119 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <geom name="h0_right_finger_collider_2" size="0.0035 0.02021 0.0075" pos="0.04645 -0.016 -0.0252" quat="0.696459 0.122241 -0.122241 -0.696462" type="box" contype="2" rgba="0.3 0.9 0.8 0" group="3" conaffinity="5" />
+        <body name="h0_right_finger_tag" pos="0.04 -0.0225 0" gravcomp="1">
+          <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+        </body>
+      </body>
+      <freejoint name="h0_wrist" />
+    </body>
+    <body name="h1_target" pos="-0.31 -0.18 0.34" mocap="true" />
+    <body name="h1_base" gravcomp="1" pos="-0.31 -0.18 0.34">
+      <inertial pos="-0.0190715 -0.000146946 -0.022729" quat="0.00293517 0.485572 0.0127805 0.874098" mass="0.108801" diaginertia="6.43481e-05 5.37744e-05 3.49106e-05" />
+      <geom name="h1_base_collider_0" size="0.014 0.01925 0.025" pos="-0.005 0 -0.014" quat="0.499998 0.5 0.5 -0.500002" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <geom name="h1_base_collider_1" size="0.008325 0.025 0.014265" pos="0.00095 0 -0.02416" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <geom name="h1_base_collider_2" size="0.02308 0.02501 0.014265" pos="-0.03091 0 -0.02005" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <geom name="h1_base_collider_3" size="0.007915 0.025005 0.014265" pos="-0.05252 0 -0.04406" quat="0.00019373 0.819201 -0.000192433 -0.573507" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <geom name="h1_base_collider_4" size="0.011375 0.023 0.05675" pos="-0.0374 0 0.00794" quat="1.30664e-06 0.984808 2.30396e-07 -0.173648" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <geom name="h1_base_collider_5" size="0.01581" pos="-0.02499 0 0.04202" quat="0.707105 0 0 -0.707108" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+      <body name="h1_base_tag" gravcomp="1">
+        <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+      </body>
+      <body name="h1_camera" pos="-0.025 0 0.042" quat="0.984808 0 0.173648 0" gravcomp="1">
+        <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+      </body>
+      <body name="h1_insta_360_x3" pos="-0.0568079 0 -0.0453914" quat="0.984808 0 0.173648 0" gravcomp="1">
+        <inertial pos="0.000525667 -0.000152311 0.0574106" quat="0.999996 -0.000818547 -0.00276958 0.000453984" mass="0.138" diaginertia="0.000168046 0.00015128 2.70134e-05" />
+      </body>
+      <body name="h1_left_finger" pos="0 0.0125 -0.008" gravcomp="1">
+        <inertial pos="0.0357084 0.0143746 -0.00937997" quat="-0.072019 0.729593 -0.0814526 0.675184" mass="0.0362265" diaginertia="3.1619e-05 3.08228e-05 5.01364e-06" />
+        <joint name="h1_left_finger" range="-0.349066 0.698132" actuatorfrcrange="-3 3" damping="0.004" armature="0.000075" />
+        <geom name="h1_left_tip_00000" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00000" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00001" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00001" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00002" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00002" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00003" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00003" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00004" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00004" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00005" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00005" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00006" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00006" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00007" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00007" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00008" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00008" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00009" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00009" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00010" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00010" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00011" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00011" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00012" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00012" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_tip_00013" pos="0 -0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="left_tip_00013" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_left_finger_collider_0" size="0.020575 0.0131 0.00489" pos="0.00247 0.013575 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <geom name="h1_left_finger_collider_1" size="0.01348 0.02721 0.00489" pos="0.04279 0.02102 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <geom name="h1_left_finger_collider_2" size="0.0035 0.02021 0.0075" pos="0.04645 0.016 -0.0252" quat="0.696459 0.122241 -0.122241 -0.696462" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <body name="h1_left_finger_tag" pos="0.04 0.0225 0" gravcomp="1">
+          <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+        </body>
+      </body>
+      <body name="h1_right_finger" pos="0 -0.0125 -0.008" gravcomp="1">
+        <inertial pos="0.0357756 -0.0144186 -0.0093882" quat="0.0756997 0.728903 0.0870547 0.674827" mass="0.0361589" diaginertia="3.14922e-05 3.07274e-05 4.97482e-06" />
+        <joint name="h1_right_finger" range="-0.698132 0.349066" actuatorfrcrange="-3 3" frictionloss="0.02" damping="0.004" armature="0.000075" />
+        <geom name="h1_right_tip_00000" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00000" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00001" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00001" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00002" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00002" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00003" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00003" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00004" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00004" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00005" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00005" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00006" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00006" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00007" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00007" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00008" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00008" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00009" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00009" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00010" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00010" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00011" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00011" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00012" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00012" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_tip_00013" pos="0 0.0125 0.008" quat="0.707105 0 0 -0.707108" type="mesh" condim="6" rgba="0.3 0.9 0.8 0" mesh="right_tip_00013" group="3" contype="4" conaffinity="3" priority="2" friction="1.45 0.006 0.0015" />
+        <geom name="h1_right_finger_collider_0" size="0.02057 0.01308 0.00489" pos="0.00258 -0.01357 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <geom name="h1_right_finger_collider_1" size="0.01331 0.02717 0.00489" pos="0.04283 -0.02119 -0.00489" quat="0.707105 0 0 -0.707108" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <geom name="h1_right_finger_collider_2" size="0.0035 0.02021 0.0075" pos="0.04645 -0.016 -0.0252" quat="0.696459 0.122241 -0.122241 -0.696462" type="box" contype="4" rgba="0.3 0.9 0.8 0" group="3" conaffinity="3" />
+        <body name="h1_right_finger_tag" pos="0.04 -0.0225 0" gravcomp="1">
+          <inertial pos="0 0 0" mass="1e-09" diaginertia="0 0 0" />
+        </body>
+      </body>
+      <freejoint name="h1_wrist" />
+    </body>
+    <body name="sleeve">
+      <freejoint name="sleeve" />
+      <geom name="pouch_0" type="box" size="0.017 0.011 0.00375" pos="0.128 -0.124 0.00375" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0003505555769219635" />
+      <geom name="pouch_1" type="box" size="0.0435 0.01 0.00375" pos="0.1375 -0.103 0.00375" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0008154635078131237" />
+      <geom name="pouch_2" type="box" size="0.067 0.0105 0.00375" pos="0.155 -0.0825 0.00375" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0013188013281529487" />
+      <geom name="pouch_3" type="box" size="0.083 0.0095 0.00375" pos="0.17 -0.0625 0.00375" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0014781447722083862" />
+      <geom name="pouch_4" type="box" size="0.099 0.013 0.00375" pos="0.186 -0.04 0.00375" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.00241264720587469" />
+      <geom name="pouch_5" type="box" size="0.0735 0.02830635971 0.0017" pos="0.1865 0.0005104859879 0.01437845627" quat="0.9883949744 0.1519058084 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0039001978129113686" />
+      <geom name="pouch_6" type="box" size="0.0455 0.0135 0.0027500000000000007" pos="0.2035 0.0405 0.02175" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.0011514907118947385" />
+      <geom name="pouch_7" type="box" size="0.0235 0.013 0.0027500000000000007" pos="0.2155 0.067 0.02175" quat="1 0 0 0" friction="0.36 0.0016 0" rgba="0 0 0 0" group="3" mass="0.00057269908422278" />
+      <body name="flap">
+        <joint name="fold" type="hinge" pos="0.189 -0.0175 0.006" axis="-0.5150380749100542 0.8571673007021123 0" stiffness="0.002" springref="1.04" damping="0.00024" range="-0.1 1.9" solreflimit="0.004 1" />
+        <geom type="capsule" name="curl_0" fromto="0.112 -0.151 0.005 0.101 -0.134 0.014" size="0.0014" mass="0.00032" friction="0.36 0.0016 0" group="3" rgba="0 0 0 0" />
+        <geom type="capsule" name="curl_1" fromto="0.101 -0.134 0.014 0.089 -0.118 0.027" size="0.0014" mass="0.00032" friction="0.36 0.0016 0" group="3" rgba="0 0 0 0" />
+        <geom type="capsule" name="curl_2" fromto="0.089 -0.118 0.027 0.079 -0.101 0.037" size="0.0014" mass="0.00032" friction="0.36 0.0016 0" group="3" rgba="0 0 0 0" />
+        <geom type="capsule" name="curl_3" fromto="0.079 -0.101 0.037 0.061 -0.077 0.036" size="0.0014" mass="0.00032" friction="0.36 0.0016 0" group="3" rgba="0 0 0 0" />
+        <geom type="capsule" name="curl_4" fromto="0.061 -0.077 0.036 0.038 -0.044 0.0335" size="0.0014" mass="0.00032" friction="0.36 0.0016 0" group="3" rgba="0 0 0 0" />
+      </body>
+    </body>
+    <body name="cable" pos="-0.405 0.008 0.0102" quat="0.9988483865 0 0 0.04797812852">
+      <freejoint name="cable" />
+      <geom name="cable_c0" density="938.2088413980007" type="capsule" size="0.00575 0.0135" pos="-0.0015 0.004 0.001" quat="-0.5 0.5 -0.5 0.5" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c1" density="938.2088413980007" type="capsule" size="0.00575 0.007158910532" pos="0.019 0.0025 0.001" quat="0.4445421553 -0.4445421553 0.5498929643 -0.5498929643" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c2" density="938.2088413980007" type="capsule" size="0.00575 0.008154753215" pos="0.032 -0.0045 0.0005" quat="0.2758590096 -0.2933248925 0.6667964265 -0.6270923695" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c3" density="938.2088413980007" type="capsule" size="0.00575 0.008602325267" pos="0.041 -0.018 -0.001" quat="0.1186056909 -0.1332970416 0.7350889185 -0.6540709982" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c4" density="938.2088413980007" type="capsule" size="0.00575 0.009526279442" pos="0.0435 -0.0355 -0.0025" quat="-0.01809437427 0.01907036847 0.7251755064 -0.6880620608" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c5" density="938.2088413980007" type="capsule" size="0.00575 0.01031988372" pos="0.039 -0.0545 -0.0035" quat="-0.136535569 0.1433190526 0.7097074949 -0.6761160842" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c6" density="938.2088413980007" type="capsule" size="0.00575 0.009899494937" pos="0.028 -0.071 -0.004" quat="-0.2705980501 0.2705980501 0.6532814824 -0.6532814824" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c7" density="938.2088413980007" type="capsule" size="0.00575 0.008860022573" pos="0.0125 -0.0805 -0.004" quat="-0.4236253286 0.4236253286 0.5661639171 -0.5661639171" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c8" density="938.2088413980007" type="capsule" size="0.00575 0.01004987562" pos="-0.006 -0.082 -0.004" quat="-0.5242861144 0.5242861144 0.4744724125 -0.4744724125" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c9" density="938.2088413980007" type="capsule" size="0.00575 0.0100623059" pos="-0.025 -0.0765 -0.004" quat="-0.601500955 0.601500955 0.3717480345 -0.3717480345" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c10" density="938.2088413980007" type="capsule" size="0.00575 0.009937303457" pos="-0.0405 -0.0645 -0.0035" quat="0.67897485 -0.6456296884 -0.2408413902 0.2532802467" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c11" density="938.2088413980007" type="capsule" size="0.00575 0.009823441352" pos="-0.0495 -0.0475 -0.003" quat="-0.7012621723 0.7012621723 0.0907268741 -0.0907268741" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c12" density="938.2088413980007" type="capsule" size="0.00575 0.009233092656" pos="-0.05 -0.029 -0.0025" quat="0.7216653638 -0.6835880578 0.07503898458 -0.07921881532" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c13" density="938.2088413980007" type="capsule" size="0.00575 0.0085732141" pos="-0.0425 -0.0135 -0.001" quat="0.701618101 -0.6240394082 0.2285905348 -0.2570082191" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c14" density="938.2088413980007" type="capsule" size="0.00575 0.006964194139" pos="-0.031 -0.0035 0.0005" quat="0.6347918306 -0.5907409285 0.3393040635 -0.3646055948" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c15" density="938.2088413980007" type="capsule" size="0.00575 0.005385164807" pos="-0.02 0.002 0.001" quat="-0.5855319539 0.5855319539 -0.3964244328 0.3964244328" condim="4" rgba="0 0 0 0" friction="0.53 0.002 0.00045" group="3" />
+      <geom name="cable_c16" density="938.2088413980007" type="box" size="0.0115 0.0075 0.0042" pos="0 -0.006 -0.0039" quat="1 0 0 0" condim="4" rgba="0 0 0 0" friction="0.47 0.002 0.00045" group="3" />
+      <geom name="cable_c17" density="938.2088413980007" type="box" size="0.006 0.006 0.00225" pos="0.0175 -0.006 -0.0039" quat="1 0 0 0" condim="4" rgba="0 0 0 0" friction="0.3 0.002 0.00045" group="3" />
+      <geom name="cable_c18" density="938.2088413980007" type="box" size="0.0085 0.0053 0.0033" pos="-0.014 -0.06 0.002" quat="0.9025852843 0 0 -0.4305110968" condim="4" rgba="0 0 0 0" friction="0.47 0.002 0.00045" group="3" />
+      <geom name="cable_c19" density="938.2088413980007" type="box" size="0.0035 0.0042 0.00125" pos="-0.006448155307 -0.06932575154 0.002" quat="0.9025852843 0 0 -0.4305110968" condim="4" rgba="0 0 0 0" friction="0.3 0.002 0.00045" group="3" />
+    </body>
+    <geom name="room_architecture_north_wall" type="box" pos="1.0525 0.705 0.55" size="2.2975 0.045 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_south_wall" type="box" pos="1.3925 -2.315 0.55" size="1.9575 0.045 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_west_wall" type="box" pos="-1.29 -0.4075 0.55" size="0.045 1.0675 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_east_wall" type="box" pos="3.395 -0.805 0.55" size="0.045 1.465 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_west_wall_return" type="box" pos="-0.61 -1.8725 0.55" size="0.045 0.3975 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_south_wall_return" type="box" pos="-0.905 -1.52 0.55" size="0.34 0.045 1.29" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_ceiling_soffit" type="box" pos="-0.905 -0.4075 1.779" size="0.34 1.0675 0.061" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_ceiling_panel" type="box" pos="1.0525 -0.805 1.877" size="2.2975 1.465 0.045" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_west_blind" type="box" pos="-1.217 -0.195 0.909" size="0.023 0.71 0.672" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_east_handle" type="box" pos="3.303 -1.343 0.161" size="0.0335 0.071 0.014" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_south_whiteboard" type="box" pos="1.052 -2.245 0.739" size="1.22 0.0115 0.611" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_architecture_south_hanger" type="box" pos="2.913 -2.223 0.784" size="0.187 0.039 0.0625" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_wing" type="box" pos="-0.8505 -0.99 -0.014" size="0.3605 0.27 0.014" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_back" type="box" pos="-0.15 0.482 -0.345" size="1.02 0.0175 0.315" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_return" type="box" pos="-1.16 -0.354 -0.335" size="0.017 0.84 0.3035" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_panel0" type="box" pos="0.906 0.162 -0.375" size="0.0205 0.3525 0.345" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_panel1" type="box" pos="-0.854 -1.225 -0.375" size="0.334 0.0195 0.345" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_worktop_panel2" type="box" pos="-0.558 0.186 -0.375" size="0.021 0.283 0.345" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_pedestal_chest" type="box" pos="0.656 0.149 -0.382" size="0.208 0.3075 0.346" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_master_mount" type="box" pos="0.47465100000000005 -0.159006 0.071" size="0.055 0.041 0.069" quat="0.6946583703907117 0.0 0.0 0.7193398004045938" />
+    <geom name="room_interior_master_servos" type="box" pos="0.47206800000000004 -0.085051 0.185" size="0.073 0.044 0.046" quat="0.6946583703907117 0.0 0.0 0.7193398004045938" />
+    <geom name="room_interior_master_handle" type="box" pos="0.47297199999999995 -0.105819 0.262095" size="0.0245 0.0205 0.066" quat="0.6861059729136202 0.11252953698583268 -0.10866851098631877 0.7104835339105511" />
+    <geom name="room_interior_return_soda" type="box" pos="-0.696 -1.045 0.079" size="0.04 0.04 0.079" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_mailer_carton" type="box" pos="-1.075 -1.05 0.068" size="0.063 0.085 0.068" quat="0.9969173337134837 0.0 0.0 0.07845909597745068" />
+    <geom name="room_interior_meeting_pedestal" type="box" pos="1.437 -0.836 -0.41" size="0.0405 0.0405 0.33" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_meeting_disque_0" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_meeting_disque_1" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="0.9659258262953346 0.0 0.0 0.25881904507913467" />
+    <geom name="room_interior_meeting_disque_2" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="0.866025403838329 0.0 0.0 0.4999999999066592" />
+    <geom name="room_interior_meeting_disque_3" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="0.7071067811865476 0.0 0.0 0.7071067811865476" />
+    <geom name="room_interior_meeting_disque_4" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="0.4999999999066592 0.0 0.0 0.866025403838329" />
+    <geom name="room_interior_meeting_disque_5" type="box" pos="1.437 -0.836 -0.0985" size="0.44826 0.120435 0.0185" quat="0.25881904507913467 0.0 0.0 0.9659258262953346" />
+    <geom name="room_interior_follower_near_mount" type="box" pos="1.057925 -0.768219 -0.003" size="0.055 0.041 0.069" quat="0.9981347983919514 0.0 0.0 -0.06104854002397277" />
+    <geom name="room_interior_follower_near_servos" type="box" pos="1.131374 -0.777237 0.111" size="0.073 0.044 0.046" quat="0.9981347983919514 0.0 0.0 -0.06104854002397277" />
+    <geom name="room_interior_follower_far_mount" type="box" pos="1.484128 -1.221038 -0.003" size="0.055 0.041 0.069" quat="0.6755902077300021 0.0 0.0 0.737277336705349" />
+    <geom name="room_interior_follower_far_servos" type="box" pos="1.477679 -1.14732 0.111" size="0.073 0.044 0.046" quat="0.6755902077300021 0.0 0.0 0.737277336705349" />
+    <geom name="room_interior_shelf_case" type="box" pos="3.025 -0.055 -0.0595" size="0.53 0.188 0.6805" quat="0.7071067811865476 0.0 0.0 -0.7071067811865476" />
+    <geom name="room_interior_recycle_can" type="box" pos="3.012 -0.879 -0.53" size="0.15 0.15 0.21" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_interior_package0_carton" type="box" pos="1.621 -2.135 -0.399" size="0.245 0.0585 0.341" quat="0.9945218953920737 0.0 0.0 -0.10452846304120861" />
+    <geom name="room_interior_package1_carton" type="box" pos="2.143 -2.035 -0.6285" size="0.27 0.17 0.1115" quat="0.9981347983919514 0.0 0.0 0.06104854002397277" />
+    <geom name="room_interior_package2_carton" type="box" pos="2.592 -1.765 -0.61" size="0.15 0.11 0.13" quat="0.9975640502407546 0.0 0.0 -0.0697564740168352" />
+    <geom name="room_interior_folding_chairs_pair" type="box" pos="3.085023 -1.99171 -0.26" size="0.13 0.235 0.47" quat="0.9781476007082507 0.0 0.0 -0.20791169093798678" />
+    <geom name="room_interior_marker0_panel" type="box" pos="0.734721 -1.774002 0.405" size="0.185 0.016 0.185" quat="-0.008726535000597925 0.0 0.0 0.9999619230685154" />
+    <geom name="room_interior_marker1_panel" type="box" pos="-0.352734 -1.390063 0.36" size="0.1725 0.016 0.1725" quat="-0.18223552493821177 0.0 0.0 0.9832549076666206" />
+    <geom name="room_interior_chair0_seat" type="box" pos="0.048 -0.842 -0.309" size="0.2335 0.225 0.0535" quat="-0.04361938698247337 0.0 0.0 0.9990482215985741" />
+    <geom name="room_interior_chair0_back" type="box" pos="0.068743 -1.079094 -0.044" size="0.23 0.03 0.231" quat="-0.04361938698247337 0.0 0.0 0.9990482215985741" />
+    <geom name="room_interior_chair1_seat" type="box" pos="1.585 0.205 -0.309" size="0.2335 0.225 0.0535" quat="0.9914448613959186 0.0 0.0 0.13052619205212368" />
+    <geom name="room_interior_chair1_back" type="box" pos="1.523401 0.43489 -0.044" size="0.23 0.03 0.231" quat="0.9914448613959186 0.0 0.0 0.13052619205212368" />
+    <geom name="room_interior_chair2_seat" type="box" pos="2.288 0.177 -0.309" size="0.2335 0.225 0.0535" quat="0.968147640367601 0.0 0.0 0.2503800040950681" />
+    <geom name="room_interior_chair2_back" type="box" pos="2.172615 0.385159 -0.044" size="0.23 0.03 0.231" quat="0.968147640367601 0.0 0.0 0.2503800040950681" />
+    <geom name="room_interior_chair3_seat" type="box" pos="-0.178 -1.884 -0.309" size="0.2335 0.225 0.0535" quat="-0.13052619205212368 0.0 0.0 0.9914448613959186" />
+    <geom name="room_interior_chair3_back" type="box" pos="-0.116401 -2.11389 -0.044" size="0.23 0.03 0.231" quat="-0.13052619205212368 0.0 0.0 0.9914448613959186" />
+    <geom name="room_equipment_primary_display" type="box" pos="0.1947149 0.3739757 0.3368629" size="0.2733361 0.011 0.161013" quat="0.9975186070308343 0.06736466979948558 -0.001378599995896526 -0.020413949939236824" />
+    <geom name="room_equipment_primary_rear" type="box" pos="0.1955862 0.3952553 0.3286518" size="0.1558016 0.009 0.0885572" quat="0.9975186070308343 0.06736466979948558 -0.001378599995896526 -0.020413949939236824" />
+    <geom name="room_equipment_primary_foot" type="box" pos="0.197 0.399 0.008" size="0.125 0.089 0.008" quat="0.9997906630806359 0.0 0.0 -0.020460450063044394" />
+    <geom name="room_equipment_primary_post" type="box" pos="0.1983501 0.4319724 0.1756919" size="0.021 0.018 0.1596919" quat="0.9997906630806359 0.0 0.0 -0.020460450063044394" />
+    <geom name="room_equipment_secondary_display" type="box" pos="-0.7560217 0.0185599 0.3516175" size="0.3510795 0.0075 0.2025" quat="0.8820103410571495 0.07716584009248852 0.04051597004856115 0.46310004055505694" />
+    <geom name="room_equipment_secondary_rear" type="box" pos="-0.7709701 0.0288707 0.3436498" size="0.2001153 0.009 0.111375" quat="0.8820103410571495 0.07716584009248852 0.04051597004856115 0.46310004055505694" />
+    <geom name="room_equipment_secondary_foot" type="box" pos="-0.861 0.045 0.007" size="0.132 0.119 0.007" quat="0.8853794730729393 0.0 0.0 0.4648690016134486" />
+    <geom name="room_equipment_secondary_post" type="box" pos="-0.8955732 0.0688473 0.1821576" size="0.019 0.018 0.1681576" quat="0.8853794730729393 0.0 0.0 0.4648690016134486" />
+    <geom name="room_equipment_remote_display" type="box" pos="1.1450017 0.1349729 0.083251" size="0.2054948 0.0125 0.1402983" quat="0.9566567786298457 0.10396573985109696 -0.029389839957906935 -0.2704351496126742" />
+    <geom name="room_equipment_remote_rear" type="box" pos="1.1572321 0.1548766 0.0771264" size="0.117132 0.009 0.0771641" quat="0.9566567786298457 0.10396573985109696 -0.029389839957906935 -0.2704351496126742" />
+    <geom name="room_equipment_remote_foot" type="box" pos="1.175 0.158 -0.149" size="0.1025 0.072 0.006" quat="0.962289491867822 0.0 0.0 -0.2720274505280104" />
+    <geom name="room_equipment_remote_post" type="box" pos="1.1865178 0.176744 -0.0312171" size="0.0235 0.0175 0.1117829" quat="0.962289491867822 0.0 0.0 -0.2720274505280104" />
+    <geom name="room_equipment_accessory_base" type="box" pos="-0.719 0.338 0.017" size="0.056 0.056 0.017" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_equipment_accessory_post" type="box" pos="-0.719 0.338 0.131" size="0.0095 0.0095 0.097" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_equipment_pc_tower" type="box" pos="1.163 0.087 -0.4475" size="0.1285 0.2425 0.2925" quat="1.0 0.0 0.0 0.0" />
+    <geom name="room_equipment_pc_cover" type="box" pos="1.245 -0.2125 -0.212" size="0.0055 0.053 0.052" quat="0.9993908269077155 0.0 0.0 -0.03489949989201504" />
+    <geom name="room_accessories_surge_protector" pos="0.441 0.225 0.019" size="0.163 0.057 0.019" quat="0.998629535 0.0 0.0 0.052335956" type="box" />
+    <geom name="room_accessories_charging_brick" pos="0.53982802 0.26052495 0.071" size="0.027 0.0205 0.0305" quat="0.998629535 0.0 0.0 0.052335956" type="box" />
+    <geom name="room_accessories_plug_block" pos="0.47528863 0.25273608 0.064" size="0.0345 0.0125 0.023" quat="0.998629535 0.0 0.0 0.052335956" type="box" />
+    <geom name="room_accessories_pliers_handles" pos="-0.22369342 -0.1193514 0.00693" size="0.0465 0.0245 0.006925" quat="0.852640164 0.0 0.0 0.522498565" type="box" />
+    <geom name="room_accessories_pliers_tip" pos="-0.18510423 -0.04361584 0.00693" size="0.0365 0.008 0.0048" quat="0.852640164 0.0 0.0 0.522498565" type="box" />
+    <geom name="room_accessories_spare_clamp" pos="-0.31729397 -0.11905294 0.0101" size="0.0225 0.044 0.0084" quat="0.771624583 0.0 0.0 0.63607822" type="box" />
+    <geom name="room_accessories_spare_jaw" pos="-0.35393836 -0.1608284 0.0101" size="0.0105 0.019 0.007" quat="0.771624583 0.0 0.0 0.63607822" type="box" />
+    <geom name="room_accessories_spare_rail" pos="-0.32718033 -0.08606037 0.0101" size="0.08 0.0035 0.0016" quat="0.771624583 0.0 0.0 0.63607822" type="box" />
+    <geom name="room_accessories_camera_feet" pos="-0.279 0.066 0.035" size="0.0365 0.0365 0.035" quat="1.0 0.0 0.0 0.0" type="box" />
+    <geom name="room_accessories_camera_head" pos="-0.279 0.066 0.106" size="0.062 0.017 0.0195" quat="0.788189037 0.096594642 0.040569104 0.606450052" type="box" />
+    <geom name="room_accessories_driver_bits_0" pos="-0.106 -0.031 0.006" size="0.0245 0.0125 0.006" quat="0.963630453 0.0 0.0 0.267238376" type="box" />
+    <geom name="room_accessories_driver_bits_1" pos="0.395 -0.022 0.006" size="0.0245 0.0125 0.006" quat="0.933580426 0.0 0.0 0.35836795" type="box" />
+    <geom name="room_accessories_sealed_lead" pos="-0.008 -0.086 0.0023" size="0.0835 0.055 0.0023" quat="0.906307787 0.0 0.0 -0.422618262" type="box" />
+    <geom name="room_accessories_monitor_leaflet" pos="-0.818 0.017 0.0217" size="0.076 0.03 0.0075" quat="0.961261696 0.0 0.0 0.275637356" type="box" />
+    <geom name="room_accessories_foam_insert" pos="-0.48 0.39 0.018" size="0.112 0.1035 0.018" quat="0.998629535 0.0 0.0 -0.052335956" type="box" />
+    <geom name="room_accessories_documents" pos="-0.11 0.307 0.015" size="0.112 0.107 0.015" quat="0.999390827 0.0 0.0 0.034899497" type="box" />
+    <geom name="room_accessories_shopping_bag" pos="-0.11 0.307 0.063" size="0.111 0.0765 0.0415" quat="0.999390827 0.0 0.0 0.034899497" type="box" />
+    <geom name="room_accessories_scissors" pos="-0.53 -0.308 0.00385" size="0.0695 0.0225 0.00385" quat="0.743144825 0.0 0.0 -0.669130606" type="box" />
+  </worldbody>
+  <equality>
+    <joint joint1="h0_left_finger" joint2="h0_right_finger" polycoef="0 -1 0 0 0" solref="0.004 1" />
+    <joint joint1="h1_left_finger" joint2="h1_right_finger" polycoef="0 -1 0 0 0" solref="0.004 1" />
+  </equality>
+  <actuator>
+    <position name="h0_left" joint="h0_left_finger" kp="18" kv="0.23" forcerange="-1.3 1.3" />
+    <position name="h0_right" joint="h0_right_finger" kp="18" kv="0.23" forcerange="-1.3 1.3" />
+    <position name="h1_left" joint="h1_left_finger" kp="18" kv="0.23" forcerange="-1.3 1.3" />
+    <position name="h1_right" joint="h1_right_finger" kp="18" kv="0.23" forcerange="-1.3 1.3" />
+  </actuator>
+  <contact>
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c0" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c0" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c0" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c1" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c1" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c1" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c2" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c2" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c2" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c3" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c3" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c3" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c4" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c4" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c4" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c5" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c5" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c5" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c6" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c6" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c6" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c7" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c7" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c7" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c8" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c8" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c8" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c9" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c9" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c9" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c10" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c10" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c10" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c11" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c11" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c11" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c12" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c12" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c12" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c13" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c13" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c13" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c14" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c14" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c14" />
+    <pair class="surface_jacket_desk" geom1="desk0" geom2="cable_c15" />
+    <pair class="surface_jacket_desk" geom1="desk1" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00000" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00001" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00002" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00003" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00004" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00005" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00006" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00007" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00008" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00009" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00010" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00011" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00012" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_left_tip_00013" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00000" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00001" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00002" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00003" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00004" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00005" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00006" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00007" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00008" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00009" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00010" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00011" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00012" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h0_right_tip_00013" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00000" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00001" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00002" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00003" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00004" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00005" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00006" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00007" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00008" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00009" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00010" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00011" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00012" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_left_tip_00013" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00000" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00001" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00002" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00003" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00004" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00005" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00006" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00007" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00008" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00009" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00010" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00011" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00012" geom2="cable_c15" />
+    <pair class="surface_jacket_pad" geom1="h1_right_tip_00013" geom2="cable_c15" />
+    <pair class="surface_overmold_desk" geom1="desk0" geom2="cable_c16" />
+    <pair class="surface_overmold_desk" geom1="desk1" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00000" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00001" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00002" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00003" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00004" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00005" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00006" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00007" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00008" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00009" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00010" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00011" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00012" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00013" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00000" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00001" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00002" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00003" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00004" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00005" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00006" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00007" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00008" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00009" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00010" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00011" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00012" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00013" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00000" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00001" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00002" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00003" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00004" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00005" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00006" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00007" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00008" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00009" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00010" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00011" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00012" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00013" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00000" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00001" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00002" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00003" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00004" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00005" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00006" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00007" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00008" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00009" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00010" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00011" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00012" geom2="cable_c16" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00013" geom2="cable_c16" />
+    <pair class="surface_plug_desk" geom1="desk0" geom2="cable_c17" />
+    <pair class="surface_plug_desk" geom1="desk1" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00000" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00001" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00002" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00003" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00004" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00005" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00006" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00007" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00008" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00009" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00010" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00011" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00012" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00013" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00000" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00001" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00002" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00003" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00004" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00005" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00006" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00007" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00008" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00009" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00010" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00011" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00012" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00013" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00000" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00001" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00002" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00003" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00004" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00005" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00006" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00007" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00008" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00009" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00010" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00011" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00012" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00013" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00000" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00001" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00002" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00003" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00004" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00005" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00006" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00007" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00008" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00009" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00010" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00011" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00012" geom2="cable_c17" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00013" geom2="cable_c17" />
+    <pair class="surface_overmold_desk" geom1="desk0" geom2="cable_c18" />
+    <pair class="surface_overmold_desk" geom1="desk1" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00000" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00001" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00002" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00003" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00004" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00005" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00006" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00007" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00008" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00009" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00010" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00011" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00012" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_left_tip_00013" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00000" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00001" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00002" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00003" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00004" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00005" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00006" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00007" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00008" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00009" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00010" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00011" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00012" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h0_right_tip_00013" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00000" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00001" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00002" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00003" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00004" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00005" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00006" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00007" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00008" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00009" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00010" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00011" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00012" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_left_tip_00013" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00000" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00001" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00002" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00003" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00004" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00005" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00006" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00007" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00008" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00009" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00010" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00011" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00012" geom2="cable_c18" />
+    <pair class="surface_overmold_pad" geom1="h1_right_tip_00013" geom2="cable_c18" />
+    <pair class="surface_plug_desk" geom1="desk0" geom2="cable_c19" />
+    <pair class="surface_plug_desk" geom1="desk1" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00000" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00001" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00002" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00003" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00004" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00005" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00006" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00007" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00008" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00009" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00010" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00011" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00012" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_left_tip_00013" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00000" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00001" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00002" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00003" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00004" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00005" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00006" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00007" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00008" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00009" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00010" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00011" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00012" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h0_right_tip_00013" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00000" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00001" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00002" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00003" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00004" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00005" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00006" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00007" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00008" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00009" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00010" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00011" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00012" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_left_tip_00013" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00000" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00001" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00002" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00003" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00004" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00005" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00006" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00007" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00008" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00009" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00010" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00011" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00012" geom2="cable_c19" />
+    <pair class="surface_plug_pad" geom1="h1_right_tip_00013" geom2="cable_c19" />
+  </contact>
+</mujoco>

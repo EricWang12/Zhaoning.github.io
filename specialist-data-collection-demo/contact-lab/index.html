@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151917" />
+    <title>Cable transfer · UMI contact lab</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="lab.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="mark.svg" alt="" width="27" height="27" />UMI <span>Contact lab</span>
+      </div>
+      <div class="version"><i></i><span id="engine">Loading solver</span></div>
+    </header>
+    <main>
+      <article>
+        <div class="toolbar">
+          <nav id="views" aria-label="Camera">
+            <button data-camera="task" aria-pressed="true">Follow cable</button>
+            <button data-camera="desk">Desk</button>
+            <button data-camera="room">Room</button>
+            <button data-camera="right">Right wrist</button>
+            <button data-camera="left">Left wrist</button>
+          </nav>
+          <label id="paired" hidden><input id="compare" type="checkbox" />Compare video</label>
+        </div>
+        <div id="stage">
+          <div id="panes">
+            <div id="reference" hidden>
+              <img alt="Synchronized wrist recording" /><span>Recording</span>
+            </div>
+            <div id="viewport"><span>Simulation</span></div>
+          </div>
+          <div id="loading" role="status">Preparing the workbench…</div>
+        </div>
+        <div class="transport">
+          <button id="play" class="primary">Play</button>
+          <button id="reset" title="Reset to the start">Reset</button>
+          <output id="time">0.00 s</output>
+          <input type="range" id="seek" min="0" value="0" aria-label="Simulation frame" />
+          <output id="end"></output>
+          <select id="speed" aria-label="Playback speed"></select>
+        </div>
+      </article>
+      <aside>
+        <div class="info">
+          <div class="eyebrow row">
+            <span>30 DEC 2026 <b>·</b> TAKE 01</span>
+            <a href="../">← Gallery</a>
+          </div>
+          <h1>Cable transfer</h1>
+          <p>
+            Recorded wrists and jaws drive the grippers. MuJoCo computes the cable and sleeve
+            motion.
+          </p>
+        </div>
+        <section class="metrics">
+          <div class="row">
+            <h2>Contact</h2>
+            <output id="phase" role="status"></output>
+          </div>
+          <div class="values">
+            <div>Pad load <output id="load"></output></div>
+            <div>Lift <output id="lift"></output></div>
+            <div>Travel <output id="travel"></output></div>
+          </div>
+          <svg
+            id="plot"
+            viewBox="0 0 320 66"
+            preserveAspectRatio="none"
+            aria-label="Simulated pad and sleeve loads over time"
+            role="img"
+          >
+            <path
+              d="M0 1H320 M0 33H320 M0 65H320"
+              stroke="#39403b"
+              fill="none"
+              stroke-dasharray="3 4"
+            />
+            <path id="padPlot" stroke="#c4f38d" />
+            <path id="sheetPlot" stroke="#74cdf5" />
+            <path id="cursor" stroke="#e8ecdf" stroke-width="1" />
+          </svg>
+          <div class="legend">
+            <span>Pad sum</span><span>Sleeve <output id="support"></output></span
+            ><small id="frame"></small>
+          </div>
+        </section>
+        <section class="interact">
+          <h2>Test the grip</h2>
+          <p>Open the right jaws at the lift to drop the cable. Reset to replay the full transfer.</p>
+          <div class="row buttons">
+            <button id="jump">Pause at lift</button>
+            <button id="release">Open jaws</button>
+          </div>
+          <div class="row option">
+            <label for="coords">Wrist coordinates</label>
+            <select id="coords">
+              <option value="aligned">Desk aligned</option>
+              <option value="raw">Original</option>
+            </select>
+          </div>
+          <label class="row" for="pad">Pad friction <output id="padValue"></output></label>
+          <input id="pad" type="range" />
+          <label class="row" for="shift"
+            >Initial cable offset <output id="shiftValue"></output
+          ></label>
+          <input id="shift" type="range" />
+          <div class="row switches">
+            <label><input id="dots" type="checkbox" checked />Contacts</label>
+            <label><input id="shell" type="checkbox" />Collision shapes</label>
+          </div>
+          <label class="park"><input id="park" type="checkbox" />Hold left wrist still</label>
+          <button class="restore" id="restore">Restore defaults</button>
+        </section>
+        <details>
+          <summary>How this run works</summary>
+          <p>
+            Desk alignment applies the same rigid rotation to both wrist tracks at every frame. The
+            measured jaw angles stay intact until you open the right jaws or hold the left wrist
+            still.
+          </p>
+          <p>
+            The cable is a 45 g rigid coil. The 13.6 g sleeve moves freely with one spring hinge at
+            its lip. The room, tools and keyboard are fixed. Masses and friction are estimates.
+          </p>
+          <p>
+            Pad load sums simulated normal forces on the right fingers. Lift and travel use the coil
+            center relative to its start. The blue trace shows cable contact with the sleeve. The
+            traces show loads up to <span id="chartMax"></span> N.
+          </p>
+          <p>
+            Changing alignment, friction or offset runs the simulation again from the start. Reset
+            clears an early release. Space plays or pauses. Arrow keys step one frame.
+          </p>
+        </details>
+      </aside>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
