@@ -1,0 +1,11 @@
+/* Simulation pages inside the gallery: the gallery already has the title and the links. */
+.framed header{display:contents}
+.framed :is(.brand,#scenes,#share,.eyebrow a){display:none}
+/* Replay pages: keep the guide, at the top of the side panel. */
+.framed .actions{position:absolute;top:14px;right:14px;z-index:4}
+.framed body:has(#timeline){grid-template-rows:minmax(0,1fr) 88px}
+/* Live physics: keep the solver's name, beside the camera buttons. */
+.framed .version{position:absolute;top:22px;right:calc(clamp(315px,24vw,379px) + 18px)}
+.framed body:has(.version){grid-template-rows:minmax(0,1fr)}
+@media(max-height:845px) and (min-width:901px){.framed body:has(#timeline){grid-template-rows:minmax(0,1fr) 74px}}
+@media(max-width:900px){.framed .actions{top:12px;right:98px}.framed .version{display:none}}
