@@ -87,7 +87,8 @@ video{width:100%;height:100%;object-fit:contain;display:block}
   #tabs a{grid-template:auto auto auto/1fr;padding:7px 8px 9px;row-gap:2px}
   #tabs img{grid-row:auto;width:100%;aspect-ratio:5/2;margin-bottom:4px}
   #tabs b{font-size:17px}#tabs span{font-size:13px;line-height:1.25}
-  #real2sim-scenes .cards{grid-auto-flow:row;grid-template-columns:auto auto}
+  #real2sim-scenes .cards{display:flex;flex-wrap:wrap}
+  #real2sim-scenes .card{flex:1 0 auto}
   #real2sim-scenes :is(img,.twin,.view span){display:none}
   #real2sim-scenes .card:has(.live){grid-template-columns:auto 1fr}
   h2{font-size:15px}
